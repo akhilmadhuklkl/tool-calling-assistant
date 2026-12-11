@@ -64,6 +64,6 @@ async def test_whatsapp_pipeline_processes_message_once():
     first = await service.process(payload)
     second = await service.process(payload)
 
-    assert first == {"received": 1, "processed": 1, "duplicates": 0, "rate_limited": 0}
-    assert second == {"received": 1, "processed": 0, "duplicates": 1, "rate_limited": 0}
+    assert first == {"received": 1, "processed": 1, "duplicates": 0, "rate_limited": 0, "unauthorized": 0}
+    assert second == {"received": 1, "processed": 0, "duplicates": 1, "rate_limited": 0, "unauthorized": 0}
     assert len(sender.responses) == 1

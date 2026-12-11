@@ -5,6 +5,8 @@ from typing import Protocol
 from app.channels.instagram_parser import parse_instagram_messages
 from app.core.deduplication import InMemoryEventDeduplicator
 from app.core.rate_limit import InMemoryRateLimiter
+from app.core.authorization import AllowlistAuthorization
+from app.models.identity import UserIdentity
 from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
 
@@ -28,18 +30,33 @@ class InstagramWebhookService:
         sender: ResponseSender,
         deduplicator: InMemoryEventDeduplicator | None = None,
         rate_limiter: InMemoryRateLimiter | None = None,
+        authorization: AllowlistAuthorization | None = None,
     ) -> None:
         self.backend = backend
         self.sender = sender
         self.deduplicator = deduplicator or InMemoryEventDeduplicator()
         self.rate_limiter = rate_limiter or InMemoryRateLimiter()
+        self.authorization = authorization or AllowlistAuthorization()
 
     async def process(self, payload: dict) -> dict[str, int]:
         """Process eligible text messages and return processing counts."""
 
-        counts = {"received": 0, "processed": 0, "duplicates": 0, "rate_limited": 0}
+        counts = {
+            "received": 0,
+            "processed": 0,
+            "duplicates": 0,
+            "rate_limited": 0,
+            "unauthorized": 0,
+        }
         for message in parse_instagram_messages(payload):
             counts["received"] += 1
+            user = UserIdentity(
+                platform=message.platform,
+                external_user_id=message.sender_id,
+            )
+            if not self.authorization.is_allowed(user):
+                counts["unauthorized"] += 1
+                continue
             if self.deduplicator.is_duplicate(message):
                 counts["duplicates"] += 1
                 continue
