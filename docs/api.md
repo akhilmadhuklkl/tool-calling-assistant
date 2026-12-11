@@ -16,6 +16,16 @@ Response:
 
 This checks process availability only.
 
+## Diagnostics
+
+```text
+GET /diagnostics
+```
+
+Returns safe runtime metadata such as the Python version, configured model name,
+environment name, maximum agent steps, and tool timeout. API keys and access
+tokens are never included.
+
 ## Readiness
 
 ```text
