@@ -40,6 +40,10 @@ jobs:
       - name: Verify dependency consistency
         run: python -m pip check
 
+      - name: Validate environment template
+        shell: pwsh
+        run: ./scripts/validate_env.ps1
+
       - name: Run Ruff
         run: python -m ruff check app tests
 
