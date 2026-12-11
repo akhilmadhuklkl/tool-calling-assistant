@@ -51,3 +51,11 @@ This runs Git whitespace validation, Ruff, and the complete pytest suite in one 
 ```
 
 This checks that real `.env` files are not tracked and scans tracked source files for common credential patterns.
+
+## Run the API smoke test
+
+```powershell
+.\scripts\run_smoke_test.ps1
+```
+
+This checks the local health, diagnostics, and unsigned-webhook rejection paths without contacting external services.
