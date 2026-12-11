@@ -3,6 +3,7 @@
 from functools import lru_cache
 
 from pydantic import SecretStr
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,7 +13,7 @@ class Settings(BaseSettings):
     app_name: str = "Multi-Channel AI Assistant"
     app_environment: str = "development"
     log_level: str = "INFO"
-    max_agent_steps: int = 5
+    max_agent_steps: int = Field(default=5, ge=1, le=5)
 
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-4o-mini"
