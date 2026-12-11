@@ -43,3 +43,11 @@ This runs Ruff lint checks followed by the complete pytest suite.
 ```
 
 This runs Git whitespace validation, Ruff, and the complete pytest suite in one command.
+
+## Run the security scan
+
+```powershell
+.\scripts\run_security_scan.ps1
+```
+
+This checks that real `.env` files are not tracked and scans tracked source files for common credential patterns.

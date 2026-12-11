@@ -66,6 +66,12 @@ Copy-Item .env.example .env
 
 Never commit `.env` or real credentials. The `.gitignore` file excludes them.
 
+Run the local security scan before committing:
+
+```powershell
+.\scripts\run_security_scan.ps1
+```
+
 ## Run locally
 
 Start the development server:
