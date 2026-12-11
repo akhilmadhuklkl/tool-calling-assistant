@@ -31,3 +31,62 @@ def test_non_text_status_events_are_ignored():
     }
 
     assert parse_whatsapp_messages(payload) == []
+
+
+def test_whatsapp_messages_with_missing_required_fields_are_ignored():
+    payload = {
+        "entry": [
+            {
+                "changes": [
+                    {
+                        "value": {
+                            "messages": [
+                                {
+                                    "id": "missing-text",
+                                    "from": "user-1",
+                                    "timestamp": "1733904000",
+                                    "type": "text",
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+
+    assert parse_whatsapp_messages(payload) == []
+
+
+def test_whatsapp_parser_handles_multiple_text_messages():
+    payload = {
+        "entry": [
+            {
+                "changes": [
+                    {
+                        "value": {
+                            "metadata": {"phone_number_id": "phone-1"},
+                            "messages": [
+                                {
+                                    "id": "message-1",
+                                    "from": "user-1",
+                                    "timestamp": "1733904000",
+                                    "type": "text",
+                                    "text": {"body": "One"},
+                                },
+                                {
+                                    "id": "message-2",
+                                    "from": "user-1",
+                                    "timestamp": "1733904001",
+                                    "type": "text",
+                                    "text": {"body": "Two"},
+                                },
+                            ],
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+
+    assert [message.text for message in parse_whatsapp_messages(payload)] == ["One", "Two"]
