@@ -15,6 +15,8 @@ An AI assistant foundation for WhatsApp, Instagram, and officially supported Lin
 
 Deployment is intentionally deferred.
 
+GitHub Actions runs Ruff and the full pytest suite on pushes to `main` and on pull requests.
+
 ## Architecture
 
 ```text
