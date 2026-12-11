@@ -11,6 +11,7 @@ from app.models.tools import validate_tool_arguments
 from app.tools.definitions import TOOL_DEFINITIONS
 from app.core.config import Settings, get_settings
 from app.core.logging_config import get_logger
+from app.core.cost_tracking import CostTracker, UsageRecord
 
 
 ToolHandler = Callable[[Any], Awaitable[Mapping[str, Any]]]
@@ -24,9 +25,11 @@ class RegistryToolExecutor:
         self,
         handlers: Mapping[str, ToolHandler] | None = None,
         settings: Settings | None = None,
+        cost_tracker: CostTracker | None = None,
     ) -> None:
         self.handlers = dict(handlers or {})
         self.settings = settings or get_settings()
+        self.cost_tracker = cost_tracker
         self.known_tools = {
             definition["function"]["name"] for definition in TOOL_DEFINITIONS
         }
@@ -38,6 +41,8 @@ class RegistryToolExecutor:
     ) -> Mapping[str, Any]:
         """Return a success or error result suitable for the model."""
 
+        if self.cost_tracker is not None:
+            self.cost_tracker.record(UsageRecord(tool_calls=1, external_api_calls=1))
         started_at = time.perf_counter()
         try:
             validated_arguments = validate_tool_arguments(name, dict(arguments))

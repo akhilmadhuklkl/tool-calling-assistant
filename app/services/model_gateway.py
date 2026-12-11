@@ -6,6 +6,7 @@ from openai import AsyncOpenAI
 
 from app.core.config import Settings, get_settings
 from app.core.prompts import ASSISTANT_SYSTEM_PROMPT
+from app.core.cost_tracking import CostTracker, UsageRecord
 from app.models.messages import IncomingMessage
 
 
@@ -16,12 +17,14 @@ class OpenAIModelGateway:
         self,
         settings: Settings | None = None,
         system_prompt: str = ASSISTANT_SYSTEM_PROMPT,
+        cost_tracker: CostTracker | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         if self.settings.openai_api_key is None:
             raise ValueError("OPENAI_API_KEY is required to use OpenAIModelGateway")
 
         self.system_prompt = system_prompt
+        self.cost_tracker = cost_tracker
         self.client = AsyncOpenAI(api_key=self.settings.openai_api_key.get_secret_value())
 
     async def generate_response(
@@ -46,4 +49,11 @@ class OpenAIModelGateway:
         response_text = completion.choices[0].message.content
         if not response_text:
             raise RuntimeError("The model returned an empty response")
+        if self.cost_tracker is not None and completion.usage is not None:
+            self.cost_tracker.record(
+                UsageRecord(
+                    input_tokens=completion.usage.prompt_tokens,
+                    output_tokens=completion.usage.completion_tokens,
+                )
+            )
         return response_text

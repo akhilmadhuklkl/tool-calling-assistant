@@ -5,6 +5,7 @@ import asyncio
 import pytest
 
 from app.core.config import Settings
+from app.core.cost_tracking import CostTracker, TokenPricing
 from app.services.tool_executor import RegistryToolExecutor
 
 
@@ -101,3 +102,17 @@ async def test_slow_tool_is_stopped_by_timeout():
 
     assert result["ok"] is False
     assert result["error_type"] == "tool_timeout"
+
+
+@pytest.mark.asyncio
+async def test_tool_execution_records_usage():
+    async def handler(arguments):
+        return {"matches": ["result"]}
+
+    tracker = CostTracker(TokenPricing(input_per_million=5, output_per_million=15))
+    executor = RegistryToolExecutor({"document_search": handler}, cost_tracker=tracker)
+
+    await executor.execute("document_search", {"query": "architecture"})
+
+    assert tracker.usage.tool_calls == 1
+    assert tracker.usage.external_api_calls == 1
