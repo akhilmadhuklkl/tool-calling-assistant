@@ -17,6 +17,18 @@ class Settings(BaseSettings):
     tool_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
     tool_max_retries: int = Field(default=1, ge=0, le=3)
 
+    whatsapp_allowed_users: str = ""
+    whatsapp_rate_limit_requests: int = Field(default=20, ge=1, le=10_000)
+    whatsapp_rate_limit_window_seconds: float = Field(default=60.0, gt=0, le=86_400)
+
+    instagram_allowed_users: str = ""
+    instagram_rate_limit_requests: int = Field(default=20, ge=1, le=10_000)
+    instagram_rate_limit_window_seconds: float = Field(default=60.0, gt=0, le=86_400)
+
+    linkedin_allowed_users: str = ""
+    linkedin_rate_limit_requests: int = Field(default=20, ge=1, le=10_000)
+    linkedin_rate_limit_window_seconds: float = Field(default=60.0, gt=0, le=86_400)
+
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-4o-mini"
 
