@@ -41,6 +41,8 @@ WhatsApp / Instagram / LinkedIn
 
 See [docs/architecture.md](docs/architecture.md) for more detail.
 
+See [CHANGELOG.md](CHANGELOG.md) for the current implementation milestones and deferred work.
+
 ## Local setup
 
 Create and activate the virtual environment:
