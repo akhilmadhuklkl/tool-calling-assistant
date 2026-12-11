@@ -1,0 +1,48 @@
+"""WhatsApp Business Cloud API response client."""
+
+import httpx
+
+from app.core.config import Settings, get_settings
+from app.models.responses import OutgoingResponse
+
+
+class WhatsAppClient:
+    """Send normalized text responses through WhatsApp."""
+
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        http_client: httpx.AsyncClient | None = None,
+    ) -> None:
+        self.settings = settings or get_settings()
+        self.http_client = http_client or httpx.AsyncClient(timeout=10.0)
+
+    async def send_text(self, response: OutgoingResponse) -> dict:
+        """Send a text response to the response recipient."""
+
+        access_token = self.settings.whatsapp_access_token
+        phone_number_id = self.settings.whatsapp_phone_number_id
+        if access_token is None or not phone_number_id:
+            raise ValueError("WhatsApp access token and phone number ID are required")
+
+        url = (
+            f"https://graph.facebook.com/{self.settings.whatsapp_graph_api_version}/"
+            f"{phone_number_id}/messages"
+        )
+        payload = {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": response.recipient_id,
+            "type": "text",
+            "text": {"preview_url": False, "body": response.text},
+        }
+        result = await self.http_client.post(
+            url,
+            headers={
+                "Authorization": f"Bearer {access_token.get_secret_value()}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+        )
+        result.raise_for_status()
+        return result.json()

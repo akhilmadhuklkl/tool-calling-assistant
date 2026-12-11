@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     meta_app_secret: SecretStr | None = None
     whatsapp_access_token: SecretStr | None = None
     whatsapp_phone_number_id: str | None = None
+    whatsapp_graph_api_version: str = "v27.0"
 
     instagram_access_token: SecretStr | None = None
     instagram_account_id: str | None = None
