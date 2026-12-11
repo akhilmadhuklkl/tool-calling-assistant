@@ -1,0 +1,22 @@
+{
+  "entry": [
+    {
+      "id": "instagram-account-1",
+      "messaging": [
+        {
+          "sender": {
+            "id": "instagram-user-1"
+          },
+          "recipient": {
+            "id": "instagram-account-1"
+          },
+          "timestamp": 1733904000000,
+          "message": {
+            "mid": "igmid-example-1",
+            "text": "Hello assistant"
+          }
+        }
+      ]
+    }
+  ]
+}
