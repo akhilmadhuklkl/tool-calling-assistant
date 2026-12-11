@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from app.models.tools import validate_tool_arguments
 from app.tools.definitions import TOOL_DEFINITIONS
+from app.core.config import Settings, get_settings
 
 
 ToolHandler = Callable[[Any], Awaitable[Mapping[str, Any]]]
@@ -16,8 +17,13 @@ ToolHandler = Callable[[Any], Awaitable[Mapping[str, Any]]]
 class RegistryToolExecutor:
     """Validate tool arguments and dispatch to a registered handler."""
 
-    def __init__(self, handlers: Mapping[str, ToolHandler] | None = None) -> None:
+    def __init__(
+        self,
+        handlers: Mapping[str, ToolHandler] | None = None,
+        settings: Settings | None = None,
+    ) -> None:
         self.handlers = dict(handlers or {})
+        self.settings = settings or get_settings()
         self.known_tools = {
             definition["function"]["name"] for definition in TOOL_DEFINITIONS
         }
@@ -56,25 +62,34 @@ class RegistryToolExecutor:
                 ),
             }
 
-        try:
-            result = await handler(validated_arguments)
-        except (asyncio.TimeoutError, TimeoutError):
-            return {
-                "ok": False,
-                "error_type": "tool_timeout",
-                "message": f"The tool {name} timed out before completing.",
-            }
-        except (ConnectionError, OSError) as error:
-            return {
-                "ok": False,
-                "error_type": "api_error",
-                "message": f"The tool {name} could not reach its external service: {error}",
-            }
-        except Exception as error:  # noqa: BLE001 - boundary converts tool failures
-            return {
-                "ok": False,
-                "error_type": "tool_error",
-                "message": f"The tool {name} failed: {error}",
-            }
+        for attempt in range(self.settings.tool_max_retries + 1):
+            try:
+                result = await asyncio.wait_for(
+                    handler(validated_arguments),
+                    timeout=self.settings.tool_timeout_seconds,
+                )
+                break
+            except (asyncio.TimeoutError, TimeoutError):
+                return {
+                    "ok": False,
+                    "error_type": "tool_timeout",
+                    "message": f"The tool {name} timed out before completing.",
+                }
+            except (ConnectionError, OSError) as error:
+                if attempt < self.settings.tool_max_retries:
+                    continue
+                return {
+                    "ok": False,
+                    "error_type": "api_error",
+                    "message": f"The tool {name} could not reach its external service: {error}",
+                }
+            except Exception as error:  # noqa: BLE001 - boundary converts tool failures
+                return {
+                    "ok": False,
+                    "error_type": "tool_error",
+                    "message": f"The tool {name} failed: {error}",
+                }
+        else:  # pragma: no cover - loop always returns or breaks
+            raise RuntimeError(f"Tool {name} did not produce a result")
 
         return {"ok": True, "result": dict(result)}

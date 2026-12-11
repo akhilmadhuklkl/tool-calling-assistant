@@ -1,7 +1,10 @@
 """Tests for tool validation and execution errors."""
 
+import asyncio
+
 import pytest
 
+from app.core.config import Settings
 from app.services.tool_executor import RegistryToolExecutor
 
 
@@ -59,3 +62,42 @@ async def test_connection_failure_is_returned_as_api_error():
 
     assert result["ok"] is False
     assert result["error_type"] == "api_error"
+
+
+@pytest.mark.asyncio
+async def test_connection_failure_is_retried_once_then_succeeds():
+    attempts = 0
+
+    async def flaky_handler(arguments):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise ConnectionError("temporary failure")
+        return {"matches": ["recovered"]}
+
+    executor = RegistryToolExecutor(
+        {"document_search": flaky_handler},
+        settings=Settings(tool_max_retries=1),
+    )
+
+    result = await executor.execute("document_search", {"query": "architecture"})
+
+    assert result == {"ok": True, "result": {"matches": ["recovered"]}}
+    assert attempts == 2
+
+
+@pytest.mark.asyncio
+async def test_slow_tool_is_stopped_by_timeout():
+    async def slow_handler(arguments):
+        await asyncio.sleep(0.05)
+        return {"matches": []}
+
+    executor = RegistryToolExecutor(
+        {"document_search": slow_handler},
+        settings=Settings(tool_timeout_seconds=0.001),
+    )
+
+    result = await executor.execute("document_search", {"query": "architecture"})
+
+    assert result["ok"] is False
+    assert result["error_type"] == "tool_timeout"

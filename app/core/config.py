@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     app_environment: str = "development"
     log_level: str = "INFO"
     max_agent_steps: int = Field(default=5, ge=1, le=5)
+    tool_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
+    tool_max_retries: int = Field(default=1, ge=0, le=3)
 
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-4o-mini"
