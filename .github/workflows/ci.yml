@@ -29,5 +29,9 @@ jobs:
       - name: Run Ruff
         run: python -m ruff check app tests
 
+      - name: Run security scan
+        shell: pwsh
+        run: ./scripts/run_security_scan.ps1
+
       - name: Run tests
         run: python -m pytest -q

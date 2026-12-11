@@ -17,7 +17,7 @@ An AI assistant foundation for WhatsApp, Instagram, and officially supported Lin
 
 Deployment is intentionally deferred.
 
-GitHub Actions runs Ruff and the full pytest suite on pushes to `main` and on pull requests.
+GitHub Actions runs Ruff, the repository security scan, and the full pytest suite on pushes to `main` and on pull requests.
 
 ## Architecture
 
@@ -98,7 +98,7 @@ GET http://127.0.0.1:8000/ready
 .\scripts\run_tests.ps1
 ```
 
-GitHub Actions runs the same Ruff and pytest checks automatically for pushes to
+GitHub Actions runs the same Ruff, security, and pytest checks automatically for pushes to
 `main` and pull requests targeting `main`. The badge above shows the latest CI
 status.
 
