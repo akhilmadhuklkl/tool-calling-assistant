@@ -1,10 +1,9 @@
 """Tests for safe diagnostics output."""
 
-from fastapi.testclient import TestClient
-from pydantic import SecretStr
-
 from app.core.config import Settings
 from app.main import app
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 
 def test_diagnostics_excludes_secrets(monkeypatch):
