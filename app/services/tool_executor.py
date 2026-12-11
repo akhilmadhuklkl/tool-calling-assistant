@@ -9,9 +9,11 @@ from pydantic import ValidationError
 from app.models.tools import validate_tool_arguments
 from app.tools.definitions import TOOL_DEFINITIONS
 from app.core.config import Settings, get_settings
+from app.core.logging_config import get_logger
 
 
 ToolHandler = Callable[[Any], Awaitable[Mapping[str, Any]]]
+logger = get_logger(__name__)
 
 
 class RegistryToolExecutor:
@@ -37,13 +39,16 @@ class RegistryToolExecutor:
 
         try:
             validated_arguments = validate_tool_arguments(name, dict(arguments))
+            logger.info("tool_arguments_validated", tool=name)
         except ValidationError as error:
+            logger.warning("tool_arguments_invalid", tool=name)
             return {
                 "ok": False,
                 "error_type": "invalid_arguments",
                 "message": f"Invalid arguments for {name}: {error}",
             }
         except ValueError as error:
+            logger.warning("tool_unknown", tool=name)
             return {
                 "ok": False,
                 "error_type": "unknown_tool",
@@ -52,6 +57,7 @@ class RegistryToolExecutor:
 
         handler = self.handlers.get(name)
         if handler is None:
+            logger.warning("tool_unavailable", tool=name)
             return {
                 "ok": False,
                 "error_type": "tool_unavailable" if name in self.known_tools else "unknown_tool",
@@ -68,14 +74,17 @@ class RegistryToolExecutor:
                     handler(validated_arguments),
                     timeout=self.settings.tool_timeout_seconds,
                 )
+                logger.info("tool_succeeded", tool=name, attempt=attempt + 1)
                 break
             except (asyncio.TimeoutError, TimeoutError):
+                logger.warning("tool_timed_out", tool=name, attempt=attempt + 1)
                 return {
                     "ok": False,
                     "error_type": "tool_timeout",
                     "message": f"The tool {name} timed out before completing.",
                 }
             except (ConnectionError, OSError) as error:
+                logger.warning("tool_api_error", tool=name, attempt=attempt + 1)
                 if attempt < self.settings.tool_max_retries:
                     continue
                 return {
@@ -84,6 +93,7 @@ class RegistryToolExecutor:
                     "message": f"The tool {name} could not reach its external service: {error}",
                 }
             except Exception as error:  # noqa: BLE001 - boundary converts tool failures
+                logger.exception("tool_failed", tool=name)
                 return {
                     "ok": False,
                     "error_type": "tool_error",

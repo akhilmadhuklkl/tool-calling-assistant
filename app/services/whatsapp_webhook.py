@@ -11,6 +11,7 @@ from app.core.config import Settings, get_settings
 from app.models.identity import UserIdentity
 from app.models.messages import IncomingMessage, Platform
 from app.models.responses import OutgoingResponse
+from app.core.logging_config import get_logger
 
 
 class MessageBackend(Protocol):
@@ -44,6 +45,7 @@ class WhatsAppWebhookService:
         self.authorization = authorization or AllowlistAuthorization(
             allowed_users_for(configured_settings, Platform.WHATSAPP)
         )
+        self.logger = get_logger(__name__)
 
     async def process(self, payload: dict) -> dict[str, int]:
         """Process eligible text messages and return processing counts."""
@@ -62,16 +64,20 @@ class WhatsAppWebhookService:
                 external_user_id=message.sender_id,
             )
             if not self.authorization.is_allowed(user):
+                self.logger.warning("whatsapp_user_unauthorized", sender_id=message.sender_id)
                 counts["unauthorized"] += 1
                 continue
             if self.deduplicator.is_duplicate(message):
+                self.logger.info("whatsapp_message_duplicate", message_id=message.external_message_id)
                 counts["duplicates"] += 1
                 continue
             if not self.rate_limiter.allow(f"whatsapp:{message.sender_id}"):
+                self.logger.warning("whatsapp_user_rate_limited", sender_id=message.sender_id)
                 counts["rate_limited"] += 1
                 continue
 
             response = await self.backend.handle_message(message)
             await self.sender.send_text(response)
             counts["processed"] += 1
+        self.logger.info("whatsapp_webhook_processed", **counts)
         return counts
