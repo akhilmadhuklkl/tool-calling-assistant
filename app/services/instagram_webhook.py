@@ -6,6 +6,9 @@ from app.channels.instagram_parser import parse_instagram_messages
 from app.core.deduplication import InMemoryEventDeduplicator
 from app.core.rate_limit import InMemoryRateLimiter
 from app.core.authorization import AllowlistAuthorization
+from app.core.channel_security import allowed_users_for, rate_limit_for
+from app.core.config import Settings, get_settings
+from app.models.messages import Platform
 from app.models.identity import UserIdentity
 from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
@@ -31,12 +34,17 @@ class InstagramWebhookService:
         deduplicator: InMemoryEventDeduplicator | None = None,
         rate_limiter: InMemoryRateLimiter | None = None,
         authorization: AllowlistAuthorization | None = None,
+        settings: Settings | None = None,
     ) -> None:
         self.backend = backend
         self.sender = sender
+        configured_settings = settings or get_settings()
         self.deduplicator = deduplicator or InMemoryEventDeduplicator()
-        self.rate_limiter = rate_limiter or InMemoryRateLimiter()
-        self.authorization = authorization or AllowlistAuthorization()
+        limit, window = rate_limit_for(configured_settings, Platform.INSTAGRAM)
+        self.rate_limiter = rate_limiter or InMemoryRateLimiter(limit, window)
+        self.authorization = authorization or AllowlistAuthorization(
+            allowed_users_for(configured_settings, Platform.INSTAGRAM)
+        )
 
     async def process(self, payload: dict) -> dict[str, int]:
         """Process eligible text messages and return processing counts."""
