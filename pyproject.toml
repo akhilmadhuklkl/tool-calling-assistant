@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "A secure multi-channel AI assistant with validated tool calling."
 readme = "docs/README.md"
 requires-python = ">=3.11"
+license = { file = "LICENSE" }
 dependencies = [
     "fastapi>=0.115.0",
     "httpx>=0.28.0",
@@ -18,6 +19,12 @@ dependencies = [
     "structlog>=25.1.0",
     "uvicorn[standard]>=0.34.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/akhilmadhuklkl/tool-calling-assistant"
+Repository = "https://github.com/akhilmadhuklkl/tool-calling-assistant"
+Documentation = "https://github.com/akhilmadhuklkl/tool-calling-assistant/tree/main/docs"
+Issues = "https://github.com/akhilmadhuklkl/tool-calling-assistant/issues"
 
 [project.optional-dependencies]
 dev = [
