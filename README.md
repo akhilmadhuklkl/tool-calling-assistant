@@ -4,6 +4,8 @@
 
 An AI assistant foundation for WhatsApp, Instagram, and officially supported LinkedIn capabilities. The project receives channel messages, normalizes them, selects validated tools when needed, generates a response, and sends it back through the originating channel.
 
+Released under the [MIT License](LICENSE).
+
 ## Current scope
 
 - WhatsApp Business Cloud API webhook boundary and text-message flow
