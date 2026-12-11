@@ -35,3 +35,11 @@ The script runs the complete pytest suite using the project virtual environment.
 ```
 
 This runs Ruff lint checks followed by the complete pytest suite.
+
+## Verify before committing
+
+```powershell
+.\scripts\run_verify.ps1
+```
+
+This runs Git whitespace validation, Ruff, and the complete pytest suite in one command.
