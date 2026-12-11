@@ -1,0 +1,54 @@
+"""Tests for approved LinkedIn client capabilities."""
+
+import httpx
+import pytest
+from pydantic import SecretStr
+
+from app.channels.linkedin_client import LinkedInClient
+from app.core.config import Settings
+
+
+def test_authorization_url_contains_required_oauth_parameters():
+    client = LinkedInClient(
+        Settings(
+            linkedin_client_id="client-1",
+            linkedin_redirect_uri="http://localhost/callback",
+        )
+    )
+
+    url = client.authorization_url("state-123")
+
+    assert "client_id=client-1" in url
+    assert "state=state-123" in url
+    assert "w_member_social" in url
+
+
+@pytest.mark.asyncio
+async def test_publish_requires_explicit_confirmation():
+    client = LinkedInClient(
+        Settings(linkedin_access_token=SecretStr("access-token"))
+    )
+
+    with pytest.raises(PermissionError, match="confirmation"):
+        await client.publish_text("urn:li:person:1", "Draft post")
+
+
+@pytest.mark.asyncio
+async def test_publish_text_builds_linkedin_payload():
+    captured = {}
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        captured["authorization"] = request.headers["Authorization"]
+        captured["json"] = request.read().decode()
+        return httpx.Response(201, json={"id": "urn:li:share:1"})
+
+    client = LinkedInClient(
+        Settings(linkedin_access_token=SecretStr("access-token")),
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+
+    result = await client.publish_text("urn:li:person:1", "Approved post", confirmed=True)
+
+    assert result["id"] == "urn:li:share:1"
+    assert captured["authorization"] == "Bearer access-token"
+    assert "Approved post" in captured["json"]

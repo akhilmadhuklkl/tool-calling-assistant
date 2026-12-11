@@ -33,6 +33,8 @@ class Settings(BaseSettings):
 
     linkedin_client_id: str | None = None
     linkedin_client_secret: SecretStr | None = None
+    linkedin_redirect_uri: str | None = None
+    linkedin_access_token: SecretStr | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

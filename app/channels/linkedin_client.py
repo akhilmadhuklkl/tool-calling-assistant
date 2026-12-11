@@ -1,0 +1,73 @@
+"""Officially supported LinkedIn OAuth and sharing capabilities."""
+
+from urllib.parse import urlencode
+
+import httpx
+
+from app.core.config import Settings, get_settings
+
+
+class LinkedInClient:
+    """Handle approved LinkedIn member authorization and text sharing."""
+
+    authorization_endpoint = "https://www.linkedin.com/oauth/v2/authorization"
+    share_endpoint = "https://api.linkedin.com/v2/ugcPosts"
+    scopes = ("openid", "profile", "email", "w_member_social")
+
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        http_client: httpx.AsyncClient | None = None,
+    ) -> None:
+        self.settings = settings or get_settings()
+        self.http_client = http_client or httpx.AsyncClient(timeout=10.0)
+
+    def authorization_url(self, state: str) -> str:
+        """Build the OAuth URL for explicit member authorization."""
+
+        if not self.settings.linkedin_client_id or not self.settings.linkedin_redirect_uri:
+            raise ValueError("LinkedIn client ID and redirect URI are required")
+        query = urlencode(
+            {
+                "response_type": "code",
+                "client_id": self.settings.linkedin_client_id,
+                "redirect_uri": self.settings.linkedin_redirect_uri,
+                "state": state,
+                "scope": " ".join(self.scopes),
+            }
+        )
+        return f"{self.authorization_endpoint}?{query}"
+
+    async def publish_text(self, author_urn: str, text: str, confirmed: bool = False) -> dict:
+        """Publish a text post only after explicit user confirmation."""
+
+        access_token = self.settings.linkedin_access_token
+        if access_token is None:
+            raise ValueError("LinkedIn access token is required")
+        if not confirmed:
+            raise PermissionError("Explicit confirmation is required before publishing")
+        if not author_urn or not text.strip():
+            raise ValueError("LinkedIn author URN and post text are required")
+
+        payload = {
+            "author": author_urn,
+            "lifecycleState": "PUBLISHED",
+            "specificContent": {
+                "com.linkedin.ugc.ShareContent": {
+                    "shareCommentary": {"text": text},
+                    "shareMediaCategory": "NONE",
+                }
+            },
+            "visibility": {"com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC"},
+        }
+        result = await self.http_client.post(
+            self.share_endpoint,
+            headers={
+                "Authorization": f"Bearer {access_token.get_secret_value()}",
+                "X-Restli-Protocol-Version": "2.0.0",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+        )
+        result.raise_for_status()
+        return result.json() if result.content else {"status": "published"}
