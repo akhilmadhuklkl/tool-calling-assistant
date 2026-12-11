@@ -1,3 +1,19 @@
 # Local Setup
 
 The project has its own local directory and isolated Python virtual environment. It is intentionally separate from the other AI projects in the workspace.
+
+## Start the development server
+
+From PowerShell, run:
+
+```powershell
+.\scripts\run_dev.ps1
+```
+
+The default local address is `http://127.0.0.1:8000`. To use another port:
+
+```powershell
+.\scripts\run_dev.ps1 -Port 8010
+```
+
+The server uses Uvicorn reload mode for local development only.
