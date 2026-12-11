@@ -1,2 +1,95 @@
-# tool-calling-assistant
-A reliable AI assistant that selects, validates, and executes tools such as weather, calendar, and calculator.
+# Multi-Channel AI Assistant
+
+An AI assistant foundation for WhatsApp, Instagram, and officially supported LinkedIn capabilities. The project receives channel messages, normalizes them, selects validated tools when needed, generates a response, and sends it back through the originating channel.
+
+## Current scope
+
+- WhatsApp Business Cloud API webhook boundary and text-message flow
+- Instagram Messaging API webhook boundary and text-message flow
+- LinkedIn OAuth and explicitly confirmed post sharing
+- Bounded conversation history
+- Tool selection and argument validation
+- Retry, timeout, rate-limit, authorization, and duplicate-event protection
+- Structured logging, latency measurement, and cost tracking
+- Local health and readiness endpoints
+
+Deployment is intentionally deferred.
+
+## Architecture
+
+```text
+WhatsApp / Instagram / LinkedIn
+              ↓
+       Webhook or OAuth boundary
+              ↓
+       Message normalization
+              ↓
+       Security and deduplication
+              ↓
+       Assistant backend
+              ↓
+       Model and tool selection
+              ↓
+       Validation and execution
+              ↓
+       Platform-specific response client
+```
+
+See [docs/architecture.md](docs/architecture.md) for more detail.
+
+## Local setup
+
+Create and activate the virtual environment:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Create a local environment file from the template:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Never commit `.env` or real credentials. The `.gitignore` file excludes them.
+
+## Run locally
+
+Start the development server:
+
+```powershell
+.\scripts\run_dev.ps1
+```
+
+Health check:
+
+```text
+GET http://127.0.0.1:8000/health
+```
+
+Readiness check:
+
+```text
+GET http://127.0.0.1:8000/ready
+```
+
+## Run tests
+
+```powershell
+.\scripts\run_tests.ps1
+```
+
+## Platform boundaries
+
+WhatsApp and Instagram use official Meta APIs and webhook signatures. LinkedIn uses approved OAuth and sharing capabilities. LinkedIn personal-message automation is disabled unless the required official access is granted. Scraping and browser automation are not part of this project.
+
+## Project status
+
+The project is under active local development. Core message models, platform boundaries, assistant orchestration, tool validation, security controls, observability, and local test infrastructure are implemented. External credentials and production deployment remain intentionally out of scope for the current phase.
