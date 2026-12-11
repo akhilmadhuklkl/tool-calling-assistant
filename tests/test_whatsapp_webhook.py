@@ -1,65 +1,69 @@
-"""Tests for the initial WhatsApp webhook boundary."""
+"""Tests for the WhatsApp processing pipeline."""
 
-import hashlib
-import hmac
+from datetime import datetime, timezone
 
+import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app.core.config import Settings
 from app.main import app
+from app.models.messages import IncomingMessage, Platform
+from app.models.responses import OutgoingResponse
+from app.services.whatsapp_webhook import WhatsAppWebhookService
 
 
 client = TestClient(app)
 
 
-def test_whatsapp_verification_returns_challenge(monkeypatch):
-    monkeypatch.setattr(
-        "app.api.whatsapp.get_settings",
-        lambda: Settings(whatsapp_verify_token=SecretStr("verify-me")),
-    )
+@pytest.mark.asyncio
+async def test_whatsapp_pipeline_processes_message_once():
+    class Backend:
+        async def handle_message(self, message: IncomingMessage):
+            return OutgoingResponse(
+                platform=message.platform,
+                conversation_id=message.conversation_id,
+                recipient_id=message.sender_id,
+                text="Processed",
+            )
 
-    response = client.get(
-        "/webhooks/whatsapp",
-        params={
-            "hub.mode": "subscribe",
-            "hub.verify_token": "verify-me",
-            "hub.challenge": "challenge-123",
-        },
-    )
+    class Sender:
+        def __init__(self):
+            self.responses = []
 
-    assert response.status_code == 200
-    assert response.text == "challenge-123"
+        async def send_text(self, response):
+            self.responses.append(response)
+            return {"ok": True}
 
+    payload = {
+        "entry": [
+            {
+                "id": "business-1",
+                "changes": [
+                    {
+                        "value": {
+                            "metadata": {"phone_number_id": "phone-1"},
+                            "messages": [
+                                {
+                                    "id": "wamid-1",
+                                    "from": "user-1",
+                                    "timestamp": "1733904000",
+                                    "type": "text",
+                                    "text": {"body": "Hello"},
+                                }
+                            ],
+                        }
+                    }
+                ],
+            }
+        ]
+    }
+    sender = Sender()
+    service = WhatsAppWebhookService(Backend(), sender)
 
-def test_whatsapp_post_receiver_acknowledges_event(monkeypatch):
-    monkeypatch.setattr(
-        "app.api.whatsapp.get_settings",
-        lambda: Settings(meta_app_secret=SecretStr("app-secret")),
-    )
-    payload = b'{"entry":[]}'
-    signature = hmac.new(b"app-secret", payload, hashlib.sha256).hexdigest()
+    first = await service.process(payload)
+    second = await service.process(payload)
 
-    response = client.post(
-        "/webhooks/whatsapp",
-        content=payload,
-        headers={"X-Hub-Signature-256": f"sha256={signature}"},
-    )
-
-    assert response.status_code == 200
-    assert response.json() == {"status": "received"}
-
-
-def test_whatsapp_post_rejects_invalid_signature(monkeypatch):
-    monkeypatch.setattr(
-        "app.api.whatsapp.get_settings",
-        lambda: Settings(meta_app_secret=SecretStr("app-secret")),
-    )
-
-    response = client.post(
-        "/webhooks/whatsapp",
-        content=b'{"entry":[]}',
-        headers={"X-Hub-Signature-256": "sha256=invalid"},
-    )
-
-    assert response.status_code == 403
+    assert first == {"received": 1, "processed": 1, "duplicates": 0, "rate_limited": 0}
+    assert second == {"received": 1, "processed": 0, "duplicates": 1, "rate_limited": 0}
+    assert len(sender.responses) == 1

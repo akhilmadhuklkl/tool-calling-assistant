@@ -1,0 +1,53 @@
+"""Application service for processing WhatsApp webhook payloads."""
+
+from typing import Protocol
+
+from app.channels.whatsapp_parser import parse_whatsapp_messages
+from app.core.deduplication import InMemoryEventDeduplicator
+from app.core.rate_limit import InMemoryRateLimiter
+from app.models.messages import IncomingMessage
+from app.models.responses import OutgoingResponse
+
+
+class MessageBackend(Protocol):
+    async def handle_message(self, message: IncomingMessage) -> OutgoingResponse:
+        """Process a normalized incoming message."""
+
+
+class ResponseSender(Protocol):
+    async def send_text(self, response: OutgoingResponse) -> dict:
+        """Send a normalized response to the originating platform."""
+
+
+class WhatsAppWebhookService:
+    """Coordinate WhatsApp event parsing, protection, processing, and replies."""
+
+    def __init__(
+        self,
+        backend: MessageBackend,
+        sender: ResponseSender,
+        deduplicator: InMemoryEventDeduplicator | None = None,
+        rate_limiter: InMemoryRateLimiter | None = None,
+    ) -> None:
+        self.backend = backend
+        self.sender = sender
+        self.deduplicator = deduplicator or InMemoryEventDeduplicator()
+        self.rate_limiter = rate_limiter or InMemoryRateLimiter()
+
+    async def process(self, payload: dict) -> dict[str, int]:
+        """Process eligible text messages and return processing counts."""
+
+        counts = {"received": 0, "processed": 0, "duplicates": 0, "rate_limited": 0}
+        for message in parse_whatsapp_messages(payload):
+            counts["received"] += 1
+            if self.deduplicator.is_duplicate(message):
+                counts["duplicates"] += 1
+                continue
+            if not self.rate_limiter.allow(f"whatsapp:{message.sender_id}"):
+                counts["rate_limited"] += 1
+                continue
+
+            response = await self.backend.handle_message(message)
+            await self.sender.send_text(response)
+            counts["processed"] += 1
+        return counts
