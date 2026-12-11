@@ -17,3 +17,13 @@ The default local address is `http://127.0.0.1:8000`. To use another port:
 ```
 
 The server uses Uvicorn reload mode for local development only.
+
+## Run tests
+
+From PowerShell, run:
+
+```powershell
+.\scripts\run_tests.ps1
+```
+
+The script runs the complete pytest suite using the project virtual environment.
