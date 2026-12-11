@@ -1,0 +1,87 @@
+# Local API Reference
+
+The API is exposed by the FastAPI application during local development.
+
+## Health
+
+```text
+GET /health
+```
+
+Response:
+
+```json
+{"status":"ok"}
+```
+
+This checks process availability only.
+
+## Readiness
+
+```text
+GET /ready
+```
+
+Returns HTTP 200 when the minimum assistant configuration is present. It returns HTTP 503 when required configuration is missing.
+
+Example not-ready response:
+
+```json
+{
+  "status": "not_ready",
+  "missing": ["OPENAI_API_KEY"]
+}
+```
+
+## WhatsApp webhook verification
+
+```text
+GET /webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=TOKEN&hub.challenge=CHALLENGE
+```
+
+The configured `WHATSAPP_VERIFY_TOKEN` must match the supplied token. A successful request returns the challenge as plain text.
+
+## WhatsApp webhook receiver
+
+```text
+POST /webhooks/whatsapp
+```
+
+Required header:
+
+```text
+X-Hub-Signature-256: sha256=...
+```
+
+The signature is verified with `META_APP_SECRET`. Invalid or missing signatures return HTTP 403.
+
+## Instagram webhook verification
+
+```text
+GET /webhooks/instagram?hub.mode=subscribe&hub.verify_token=TOKEN&hub.challenge=CHALLENGE
+```
+
+The configured `INSTAGRAM_VERIFY_TOKEN` must match the supplied token.
+
+## Instagram webhook receiver
+
+```text
+POST /webhooks/instagram
+```
+
+The request requires the same `X-Hub-Signature-256` header format and is verified with `META_APP_SECRET`.
+
+## LinkedIn event boundary
+
+```text
+POST /webhooks/linkedin
+```
+
+Generic personal-message webhook automation is not enabled. The endpoint returns HTTP 501 to make this limitation explicit. Approved LinkedIn capabilities are handled through OAuth and explicitly confirmed post sharing.
+
+## Interactive documentation
+
+When the local server is running, FastAPI also provides:
+
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- ReDoc: `http://127.0.0.1:8000/redoc`
