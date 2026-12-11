@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
 
     whatsapp_verify_token: SecretStr | None = None
+    meta_app_secret: SecretStr | None = None
     whatsapp_access_token: SecretStr | None = None
     whatsapp_phone_number_id: str | None = None
 

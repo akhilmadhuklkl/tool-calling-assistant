@@ -1,5 +1,8 @@
 """Tests for the initial WhatsApp webhook boundary."""
 
+import hashlib
+import hmac
+
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
@@ -29,8 +32,34 @@ def test_whatsapp_verification_returns_challenge(monkeypatch):
     assert response.text == "challenge-123"
 
 
-def test_whatsapp_post_receiver_acknowledges_event():
-    response = client.post("/webhooks/whatsapp", json={"entry": []})
+def test_whatsapp_post_receiver_acknowledges_event(monkeypatch):
+    monkeypatch.setattr(
+        "app.api.whatsapp.get_settings",
+        lambda: Settings(meta_app_secret=SecretStr("app-secret")),
+    )
+    payload = b'{"entry":[]}'
+    signature = hmac.new(b"app-secret", payload, hashlib.sha256).hexdigest()
+
+    response = client.post(
+        "/webhooks/whatsapp",
+        content=payload,
+        headers={"X-Hub-Signature-256": f"sha256={signature}"},
+    )
 
     assert response.status_code == 200
     assert response.json() == {"status": "received"}
+
+
+def test_whatsapp_post_rejects_invalid_signature(monkeypatch):
+    monkeypatch.setattr(
+        "app.api.whatsapp.get_settings",
+        lambda: Settings(meta_app_secret=SecretStr("app-secret")),
+    )
+
+    response = client.post(
+        "/webhooks/whatsapp",
+        content=b'{"entry":[]}',
+        headers={"X-Hub-Signature-256": "sha256=invalid"},
+    )
+
+    assert response.status_code == 403

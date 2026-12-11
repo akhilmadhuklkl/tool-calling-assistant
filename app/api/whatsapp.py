@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse
 
 from app.core.config import Settings, get_settings
+from app.core.webhook_security import verify_hmac_sha256
 
 
 router = APIRouter(prefix="/webhooks/whatsapp", tags=["whatsapp"])
@@ -32,7 +33,18 @@ async def verify_whatsapp_webhook(
 
 @router.post("")
 async def receive_whatsapp_webhook(request: Request) -> dict[str, str]:
-    """Receive a WhatsApp event before signature validation and parsing."""
+    """Validate and acknowledge a WhatsApp webhook event."""
 
-    await request.body()
+    payload = await request.body()
+    signature = request.headers.get("X-Hub-Signature-256", "")
+    settings = get_settings()
+    if (
+        settings.meta_app_secret is None
+        or not verify_hmac_sha256(
+            payload,
+            signature,
+            settings.meta_app_secret.get_secret_value(),
+        )
+    ):
+        raise HTTPException(status_code=403, detail="Webhook signature validation failed")
     return {"status": "received"}
