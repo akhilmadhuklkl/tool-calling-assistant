@@ -52,7 +52,7 @@ jobs:
         run: ./scripts/run_security_scan.ps1
 
       - name: Run tests
-        run: python -m pytest -q --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=test-results.xml
+        run: python -m pytest -q --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=85 --junitxml=test-results.xml
 
       - name: Run API smoke test
         env:
