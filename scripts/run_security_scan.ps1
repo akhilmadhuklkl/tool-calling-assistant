@@ -12,6 +12,8 @@ try {
         'sk-[A-Za-z0-9]{20,}',
         'ghp_[A-Za-z0-9]{20,}',
         'github_pat_[A-Za-z0-9_]{20,}',
+        'AKIA[A-Z0-9]{16}',
+        'ASIA[A-Z0-9]{16}',
         '-----BEGIN [A-Z ]*PRIVATE KEY-----'
     )
     foreach ($pattern in $patterns) {
