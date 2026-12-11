@@ -1,9 +1,8 @@
 """Tests for duplicate webhook-event protection."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-
 from app.core.deduplication import InMemoryEventDeduplicator
 from app.models.messages import IncomingMessage, Platform
 
@@ -15,7 +14,7 @@ def message(platform=Platform.WHATSAPP, message_id="message-1"):
         conversation_id="conversation-1",
         sender_id="sender-1",
         text="Hello",
-        received_at=datetime.now(timezone.utc),
+        received_at=datetime.now(UTC),
     )
 
 

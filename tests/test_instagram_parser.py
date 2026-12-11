@@ -1,7 +1,7 @@
 """Tests for Instagram Direct Message parsing."""
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.channels.instagram_parser import parse_instagram_messages
@@ -22,7 +22,7 @@ def test_parse_instagram_text_message():
     assert messages[0].external_message_id == "igmid-example-1"
     assert messages[0].conversation_id == "instagram-account-1:instagram-user-1"
     assert messages[0].text == "Hello assistant"
-    assert messages[0].received_at == datetime.fromtimestamp(1733904000, timezone.utc)
+    assert messages[0].received_at == datetime.fromtimestamp(1733904000, UTC)
 
 
 def test_non_text_instagram_events_are_ignored():

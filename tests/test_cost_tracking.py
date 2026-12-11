@@ -1,7 +1,6 @@
 """Tests for usage and cost tracking."""
 
 import pytest
-
 from app.core.cost_tracking import CostTracker, TokenPricing, UsageRecord
 
 

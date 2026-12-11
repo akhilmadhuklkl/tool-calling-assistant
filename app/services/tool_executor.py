@@ -1,18 +1,17 @@
 """Validated tool execution and structured tool errors."""
 
-from collections.abc import Awaitable, Callable, Mapping
 import asyncio
 import time
+from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
 from pydantic import ValidationError
 
+from app.core.config import Settings, get_settings
+from app.core.cost_tracking import CostTracker, UsageRecord
+from app.core.logging_config import get_logger
 from app.models.tools import validate_tool_arguments
 from app.tools.definitions import TOOL_DEFINITIONS
-from app.core.config import Settings, get_settings
-from app.core.logging_config import get_logger
-from app.core.cost_tracking import CostTracker, UsageRecord
-
 
 ToolHandler = Callable[[Any], Awaitable[Mapping[str, Any]]]
 logger = get_logger(__name__)
@@ -88,7 +87,7 @@ class RegistryToolExecutor:
                     duration_ms=round((time.perf_counter() - started_at) * 1000, 2),
                 )
                 break
-            except (asyncio.TimeoutError, TimeoutError):
+            except TimeoutError:
                 logger.warning(
                     "tool_timed_out",
                     tool=name,

@@ -1,11 +1,9 @@
 """API-level tests for health and readiness endpoints."""
 
-from fastapi.testclient import TestClient
-from pydantic import SecretStr
-
 from app.core.config import Settings
 from app.main import app
-
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 client = TestClient(app)
 

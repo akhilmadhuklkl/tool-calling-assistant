@@ -1,7 +1,7 @@
 """Bounded model/tool execution loop."""
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Any, Protocol
 
 from app.core.config import Settings, get_settings

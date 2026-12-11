@@ -2,10 +2,9 @@
 
 import httpx
 import pytest
-from pydantic import SecretStr
-
 from app.channels.linkedin_client import LinkedInClient
 from app.core.config import Settings
+from pydantic import SecretStr
 
 
 def test_authorization_url_contains_required_oauth_parameters():

@@ -1,13 +1,12 @@
 """Validation tests for core message, response, and tool models."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-from pydantic import ValidationError
-
 from app.models.messages import IncomingMessage, Platform
 from app.models.responses import OutgoingResponse
 from app.models.tools import DocumentSearchArgs, GitHubProjectArgs, TaskManagementArgs
+from pydantic import ValidationError
 
 
 def test_incoming_message_requires_identifiers():
@@ -18,7 +17,7 @@ def test_incoming_message_requires_identifiers():
             conversation_id="conversation-1",
             sender_id="sender-1",
             text="Hello",
-            received_at=datetime.now(timezone.utc),
+            received_at=datetime.now(UTC),
         )
 
 
@@ -30,7 +29,7 @@ def test_incoming_message_rejects_oversized_text():
             conversation_id="conversation-1",
             sender_id="sender-1",
             text="x" * 10_001,
-            received_at=datetime.now(timezone.utc),
+            received_at=datetime.now(UTC),
         )
 
 

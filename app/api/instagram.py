@@ -6,7 +6,6 @@ from fastapi.responses import PlainTextResponse
 from app.core.config import Settings, get_settings
 from app.core.webhook_security import verify_hmac_sha256
 
-
 router = APIRouter(prefix="/webhooks/instagram", tags=["instagram"])
 
 

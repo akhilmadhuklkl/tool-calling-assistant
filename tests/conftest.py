@@ -1,9 +1,8 @@
 """Shared pytest fixtures for assistant tests."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-
 from app.models.messages import IncomingMessage, Platform
 from app.models.responses import OutgoingResponse
 
@@ -18,7 +17,7 @@ def sample_incoming_message() -> IncomingMessage:
         conversation_id="fixture-conversation-1",
         sender_id="fixture-user-1",
         text="Hello from the test fixture",
-        received_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        received_at=datetime(2026, 1, 1, tzinfo=UTC),
     )
 
 

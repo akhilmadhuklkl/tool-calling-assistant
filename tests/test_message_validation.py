@@ -1,6 +1,6 @@
 """Tests for normalized channel-message validation."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.channels.message_validation import validate_channel_message
 from app.models.messages import IncomingMessage, MessageType, Platform
@@ -14,7 +14,7 @@ def make_message(platform=Platform.WHATSAPP, message_type=MessageType.TEXT, text
         sender_id="sender-1",
         text=text,
         message_type=message_type,
-        received_at=datetime.now(timezone.utc),
+        received_at=datetime.now(UTC),
     )
 
 

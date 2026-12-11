@@ -1,7 +1,7 @@
 """Tests for assistant and conversation-history integration."""
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.models.messages import IncomingMessage, Platform
 from app.services.assistant import AssistantBackend
@@ -27,7 +27,7 @@ def test_assistant_records_incoming_and_outgoing_turns():
         conversation_id="conversation-1",
         sender_id="sender-1",
         text="Hello",
-        received_at=datetime.now(timezone.utc),
+        received_at=datetime.now(UTC),
     )
 
     response = asyncio.run(backend.handle_message(message))

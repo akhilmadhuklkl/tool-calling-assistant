@@ -2,7 +2,6 @@
 
 from typing import Any
 
-
 ToolDefinition = dict[str, Any]
 
 

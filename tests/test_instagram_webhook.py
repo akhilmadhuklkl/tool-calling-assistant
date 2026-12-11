@@ -1,15 +1,11 @@
 """Tests for the Instagram processing pipeline."""
 
 import pytest
-from fastapi.testclient import TestClient
-from pydantic import SecretStr
-
-from app.core.config import Settings
 from app.main import app
-from app.models.messages import IncomingMessage, Platform
+from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
 from app.services.instagram_webhook import InstagramWebhookService
-
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 

@@ -1,14 +1,12 @@
 """Tests for bounded agent execution."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-
 from app.core.config import Settings
 from app.models.messages import IncomingMessage, Platform
 from app.services.agent_loop import AgentLoop, MaxAgentStepsExceeded
 from app.services.tool_selection import ModelDecision, ToolCallRequest
-
 
 MESSAGE = IncomingMessage(
     platform=Platform.WHATSAPP,
@@ -16,7 +14,7 @@ MESSAGE = IncomingMessage(
     conversation_id="conversation-1",
     sender_id="sender-1",
     text="Search the project",
-    received_at=datetime.now(timezone.utc),
+    received_at=datetime.now(UTC),
 )
 
 

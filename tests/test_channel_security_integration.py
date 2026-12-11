@@ -1,10 +1,8 @@
 """Integration tests for channel authorization and rate limiting."""
 
 import pytest
-
 from app.core.authorization import AllowlistAuthorization
 from app.core.rate_limit import InMemoryRateLimiter
-from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
 from app.services.instagram_webhook import InstagramWebhookService
 from app.services.whatsapp_webhook import WhatsAppWebhookService

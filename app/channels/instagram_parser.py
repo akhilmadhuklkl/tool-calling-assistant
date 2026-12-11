@@ -1,6 +1,6 @@
 """Translate Instagram Messaging webhook payloads into normalized messages."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.models.messages import IncomingMessage, Platform
@@ -34,7 +34,7 @@ def parse_instagram_messages(payload: dict[str, Any]) -> list[IncomingMessage]:
                     text=text,
                     received_at=datetime.fromtimestamp(
                         int(timestamp) / 1000,
-                        tz=timezone.utc,
+                        tz=UTC,
                     ),
                     raw_event_id=entry_id,
                 )

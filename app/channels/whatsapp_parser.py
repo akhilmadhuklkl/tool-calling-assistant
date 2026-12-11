@@ -1,6 +1,6 @@
 """Translate WhatsApp webhook payloads into normalized messages."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.models.messages import IncomingMessage, Platform
@@ -33,7 +33,7 @@ def parse_whatsapp_messages(payload: dict[str, Any]) -> list[IncomingMessage]:
                         conversation_id=f"{phone_number_id}:{sender_id}",
                         sender_id=sender_id,
                         text=text,
-                        received_at=datetime.fromtimestamp(int(timestamp), tz=timezone.utc),
+                        received_at=datetime.fromtimestamp(int(timestamp), tz=UTC),
                         raw_event_id=entry.get("id"),
                     )
                 )

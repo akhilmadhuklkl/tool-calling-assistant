@@ -1,7 +1,6 @@
 """Tests for platform-specific user-facing errors."""
 
 import pytest
-
 from app.channels.error_messages import format_tool_error
 from app.models.messages import Platform
 

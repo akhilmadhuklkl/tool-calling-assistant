@@ -1,9 +1,8 @@
 """Tests for bounded conversation history."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-
 from app.models.messages import IncomingMessage, Platform
 from app.models.responses import OutgoingResponse
 from app.services.conversation_history import InMemoryConversationHistory
@@ -16,7 +15,7 @@ def incoming(conversation_id: str, text: str) -> IncomingMessage:
         conversation_id=conversation_id,
         sender_id="user-1",
         text=text,
-        received_at=datetime.now(timezone.utc),
+        received_at=datetime.now(UTC),
     )
 
 

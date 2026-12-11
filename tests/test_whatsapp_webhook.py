@@ -1,17 +1,12 @@
 """Tests for the WhatsApp processing pipeline."""
 
-from datetime import datetime, timezone
 
 import pytest
-from fastapi.testclient import TestClient
-from pydantic import SecretStr
-
-from app.core.config import Settings
 from app.main import app
-from app.models.messages import IncomingMessage, Platform
+from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
 from app.services.whatsapp_webhook import WhatsAppWebhookService
-
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 

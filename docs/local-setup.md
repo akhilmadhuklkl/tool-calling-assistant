@@ -27,3 +27,11 @@ From PowerShell, run:
 ```
 
 The script runs the complete pytest suite using the project virtual environment.
+
+## Run quality checks
+
+```powershell
+.\scripts\run_quality.ps1
+```
+
+This runs Ruff lint checks followed by the complete pytest suite.

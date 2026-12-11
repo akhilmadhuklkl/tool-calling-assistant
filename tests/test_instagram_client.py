@@ -2,12 +2,11 @@
 
 import httpx
 import pytest
-from pydantic import SecretStr
-
 from app.channels.instagram_client import InstagramClient
 from app.core.config import Settings
 from app.models.messages import Platform
 from app.models.responses import OutgoingResponse
+from pydantic import SecretStr
 
 
 @pytest.mark.asyncio

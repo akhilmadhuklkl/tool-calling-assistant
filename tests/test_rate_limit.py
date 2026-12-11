@@ -1,7 +1,6 @@
 """Tests for incoming-message rate limiting."""
 
 import pytest
-
 from app.core.rate_limit import InMemoryRateLimiter
 
 

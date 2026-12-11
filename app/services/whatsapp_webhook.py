@@ -1,18 +1,18 @@
 """Application service for processing WhatsApp webhook payloads."""
 
-from typing import Protocol
 import time
+from typing import Protocol
 
 from app.channels.whatsapp_parser import parse_whatsapp_messages
-from app.core.deduplication import InMemoryEventDeduplicator
-from app.core.rate_limit import InMemoryRateLimiter
 from app.core.authorization import AllowlistAuthorization
 from app.core.channel_security import allowed_users_for, rate_limit_for
 from app.core.config import Settings, get_settings
+from app.core.deduplication import InMemoryEventDeduplicator
+from app.core.logging_config import get_logger
+from app.core.rate_limit import InMemoryRateLimiter
 from app.models.identity import UserIdentity
 from app.models.messages import IncomingMessage, Platform
 from app.models.responses import OutgoingResponse
-from app.core.logging_config import get_logger
 
 
 class MessageBackend(Protocol):

@@ -5,8 +5,8 @@ from collections.abc import Sequence
 from openai import AsyncOpenAI
 
 from app.core.config import Settings, get_settings
-from app.core.prompts import ASSISTANT_SYSTEM_PROMPT
 from app.core.cost_tracking import CostTracker, UsageRecord
+from app.core.prompts import ASSISTANT_SYSTEM_PROMPT
 from app.models.messages import IncomingMessage
 
 

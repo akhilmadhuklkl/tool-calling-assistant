@@ -2,8 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import SecretStr
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 

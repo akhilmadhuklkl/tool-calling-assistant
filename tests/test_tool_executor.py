@@ -3,7 +3,6 @@
 import asyncio
 
 import pytest
-
 from app.core.config import Settings
 from app.core.cost_tracking import CostTracker, TokenPricing
 from app.services.tool_executor import RegistryToolExecutor

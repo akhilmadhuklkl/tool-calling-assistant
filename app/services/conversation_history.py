@@ -2,7 +2,7 @@
 
 from collections import defaultdict, deque
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
@@ -42,7 +42,7 @@ class InMemoryConversationHistory:
             ConversationTurn(
                 role="assistant",
                 text=response.text,
-                created_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
             )
         )
 
