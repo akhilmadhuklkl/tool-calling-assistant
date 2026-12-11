@@ -48,3 +48,30 @@ def test_instagram_post_requires_valid_signature(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {"status": "received"}
+
+
+def test_instagram_post_rejects_invalid_signature(monkeypatch):
+    monkeypatch.setattr(
+        "app.api.instagram.get_settings",
+        lambda: Settings(meta_app_secret=SecretStr("app-secret")),
+    )
+
+    response = client.post(
+        "/webhooks/instagram",
+        content=b'{"entry":[]}',
+        headers={"X-Hub-Signature-256": "sha256=invalid"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_instagram_post_rejects_missing_app_secret(monkeypatch):
+    monkeypatch.setattr("app.api.instagram.get_settings", lambda: Settings())
+
+    response = client.post(
+        "/webhooks/instagram",
+        content=b'{"entry":[]}',
+        headers={"X-Hub-Signature-256": "sha256=anything"},
+    )
+
+    assert response.status_code == 403
