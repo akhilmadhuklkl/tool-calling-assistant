@@ -15,7 +15,11 @@
 - Structured logging, latency measurement, and usage/cost tracking.
 - Health, readiness, local development, and verification scripts.
 - Local webhook fixtures and extensive automated test coverage.
-- GitHub Actions CI for Ruff and pytest.
+- GitHub Actions CI for Ruff, pytest, API smoke tests, coverage reporting, and Python 3.11–3.14.
+- CI safeguards including an 85% coverage floor, job timeout, manual runs, and short-lived artifacts.
+- Dependabot updates for Python and GitHub Actions dependencies.
+- Security scanning for tracked, staged, and working-tree credential patterns.
+- Pull-request, issue, security, contribution, conduct, and licensing documentation.
 
 ### Deferred
 
