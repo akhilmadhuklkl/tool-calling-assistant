@@ -61,6 +61,16 @@ jobs:
           PYTHONPATH: .
         run: python scripts/smoke_test.py
 
+      - name: Build package
+        run: python -m build --wheel --outdir dist
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-python-${{ matrix.python-version }}
+          retention-days: 14
+          path: dist/*.whl
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
