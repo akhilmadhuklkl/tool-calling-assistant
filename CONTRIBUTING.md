@@ -14,6 +14,12 @@ Run the complete local verification command:
 ./scripts/run_verify.ps1
 ```
 
+To validate the distributable package, run:
+
+```powershell
+./scripts/build_package.ps1
+```
+
 This validates the environment template, checks formatting, runs Ruff, and
 executes the test suite. Do not include real credentials, personal data, or
 generated coverage artifacts in a pull request.
