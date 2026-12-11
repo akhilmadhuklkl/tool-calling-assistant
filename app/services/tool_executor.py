@@ -6,6 +6,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.models.tools import validate_tool_arguments
+from app.tools.definitions import TOOL_DEFINITIONS
 
 
 ToolHandler = Callable[[Any], Awaitable[Mapping[str, Any]]]
@@ -16,6 +17,9 @@ class RegistryToolExecutor:
 
     def __init__(self, handlers: Mapping[str, ToolHandler] | None = None) -> None:
         self.handlers = dict(handlers or {})
+        self.known_tools = {
+            definition["function"]["name"] for definition in TOOL_DEFINITIONS
+        }
 
     async def execute(
         self,
@@ -43,8 +47,12 @@ class RegistryToolExecutor:
         if handler is None:
             return {
                 "ok": False,
-                "error_type": "tool_not_implemented",
-                "message": f"The tool {name} is not implemented yet.",
+                "error_type": "tool_unavailable" if name in self.known_tools else "unknown_tool",
+                "message": (
+                    f"The tool {name} is currently unavailable."
+                    if name in self.known_tools
+                    else f"The tool {name} is not registered."
+                ),
             }
 
         try:

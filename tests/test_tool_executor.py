@@ -23,3 +23,13 @@ async def test_unknown_tool_is_returned_as_structured_error():
 
     assert result["ok"] is False
     assert result["error_type"] == "unknown_tool"
+
+
+@pytest.mark.asyncio
+async def test_known_but_unconfigured_tool_is_returned_as_unavailable():
+    executor = RegistryToolExecutor()
+
+    result = await executor.execute("document_search", {"query": "architecture"})
+
+    assert result["ok"] is False
+    assert result["error_type"] == "tool_unavailable"
