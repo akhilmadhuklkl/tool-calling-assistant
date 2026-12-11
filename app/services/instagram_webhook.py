@@ -1,6 +1,7 @@
 """Application service for processing Instagram webhook payloads."""
 
 from typing import Protocol
+import time
 
 from app.channels.instagram_parser import parse_instagram_messages
 from app.core.deduplication import InMemoryEventDeduplicator
@@ -51,6 +52,7 @@ class InstagramWebhookService:
     async def process(self, payload: dict) -> dict[str, int]:
         """Process eligible text messages and return processing counts."""
 
+        started_at = time.perf_counter()
         counts = {
             "received": 0,
             "processed": 0,
@@ -80,5 +82,9 @@ class InstagramWebhookService:
             response = await self.backend.handle_message(message)
             await self.sender.send_text(response)
             counts["processed"] += 1
-        self.logger.info("instagram_webhook_processed", **counts)
+        self.logger.info(
+            "instagram_webhook_processed",
+            **counts,
+            duration_ms=round((time.perf_counter() - started_at) * 1000, 2),
+        )
         return counts
