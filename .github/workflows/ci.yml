@@ -65,6 +65,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pytest-results-python-${{ matrix.python-version }}
+          retention-days: 14
           path: test-results.xml
 
       - name: Upload coverage report
@@ -72,4 +73,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-python-${{ matrix.python-version }}
+          retention-days: 14
           path: coverage.xml
