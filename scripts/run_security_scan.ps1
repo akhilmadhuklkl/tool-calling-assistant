@@ -21,6 +21,14 @@ try {
         if ($matches) {
             throw "A possible credential pattern was found. Review tracked files before committing."
         }
+
+        $diffMatches = @(
+            (git diff --cached --unified=0 -- . ':!scripts/run_security_scan.ps1' 2>$null | Select-String -Pattern $pattern),
+            (git diff --unified=0 -- . ':!scripts/run_security_scan.ps1' 2>$null | Select-String -Pattern $pattern)
+        )
+        if ($diffMatches | Where-Object { $_ }) {
+            throw "A possible credential pattern was found in a staged or working-tree change. Review it before committing."
+        }
     }
 
     git diff --check
