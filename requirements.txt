@@ -1,3 +1,6 @@
+# Runtime and development dependencies. The canonical project metadata is in
+# pyproject.toml; this file remains convenient for direct virtualenv installs.
+
 # AI model integration
 openai>=1.68.0
 
