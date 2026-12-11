@@ -1,41 +1,25 @@
 """Tests for WhatsApp payload parsing."""
 
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 from app.channels.whatsapp_parser import parse_whatsapp_messages
 from app.models.messages import Platform
 
 
 def test_parse_whatsapp_text_message():
-    payload = {
-        "entry": [
-            {
-                "id": "business-account-1",
-                "changes": [
-                    {
-                        "value": {
-                            "metadata": {"phone_number_id": "phone-1"},
-                            "messages": [
-                                {
-                                    "id": "wamid-1",
-                                    "from": "919999999999",
-                                    "timestamp": "1733904000",
-                                    "type": "text",
-                                    "text": {"body": "Hello assistant"},
-                                }
-                            ],
-                        }
-                    }
-                ],
-            }
-        ]
-    }
+    payload = json.loads(
+        (Path(__file__).parent / "fixtures" / "whatsapp_text_message.json").read_text(
+            encoding="utf-8"
+        )
+    )
 
     messages = parse_whatsapp_messages(payload)
 
     assert len(messages) == 1
     assert messages[0].platform == Platform.WHATSAPP
-    assert messages[0].external_message_id == "wamid-1"
+    assert messages[0].external_message_id == "wamid-example-1"
     assert messages[0].conversation_id == "phone-1:919999999999"
     assert messages[0].text == "Hello assistant"
     assert messages[0].received_at == datetime.fromtimestamp(1733904000, timezone.utc)
