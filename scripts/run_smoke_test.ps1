@@ -9,6 +9,7 @@ if (-not (Test-Path -LiteralPath $python)) {
 
 Push-Location $projectRoot
 try {
+    $env:PYTHONPATH = $projectRoot
     & $python scripts\smoke_test.py
     if ($LASTEXITCODE -ne 0) {
         exit $LASTEXITCODE
