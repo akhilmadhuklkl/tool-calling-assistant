@@ -42,7 +42,7 @@ This runs Ruff lint checks followed by the complete pytest suite.
 .\scripts\run_verify.ps1
 ```
 
-This runs Git whitespace validation, Ruff, and the complete pytest suite in one command.
+This runs environment-template validation, Git whitespace validation, Ruff, and the complete pytest suite in one command.
 
 ## Run the security scan
 

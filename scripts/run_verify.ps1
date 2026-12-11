@@ -9,6 +9,11 @@ if (-not (Test-Path -LiteralPath $python)) {
 
 Push-Location $projectRoot
 try {
+    & $PSScriptRoot\validate_env.ps1
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+
     git diff --check
     if ($LASTEXITCODE -ne 0) {
         exit $LASTEXITCODE
