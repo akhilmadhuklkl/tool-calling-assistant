@@ -20,6 +20,9 @@ To validate the distributable package, run:
 ./scripts/build_package.ps1
 ```
 
+The build script uses the installed development dependencies and does not
+download a separate isolated build environment.
+
 This validates the environment template, checks formatting, runs Ruff, and
 executes the test suite. Do not include real credentials, personal data, or
 generated coverage artifacts in a pull request.
