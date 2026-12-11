@@ -1,5 +1,7 @@
 # Multi-Channel AI Assistant
 
+[![CI](https://github.com/akhilmadhuklkl/tool-calling-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/akhilmadhuklkl/tool-calling-assistant/actions/workflows/ci.yml)
+
 An AI assistant foundation for WhatsApp, Instagram, and officially supported LinkedIn capabilities. The project receives channel messages, normalizes them, selects validated tools when needed, generates a response, and sends it back through the originating channel.
 
 ## Current scope
@@ -87,6 +89,10 @@ GET http://127.0.0.1:8000/ready
 ```powershell
 .\scripts\run_tests.ps1
 ```
+
+GitHub Actions runs the same Ruff and pytest checks automatically for pushes to
+`main` and pull requests targeting `main`. The badge above shows the latest CI
+status.
 
 ## Platform boundaries
 
