@@ -17,7 +17,7 @@ An AI assistant foundation for WhatsApp, Instagram, and officially supported Lin
 
 Deployment is intentionally deferred.
 
-GitHub Actions runs Ruff, the repository security scan, and the full pytest suite on pushes to `main` and on pull requests.
+GitHub Actions runs Ruff, the repository security scan, and the full pytest suite on pushes to `main` and on pull requests. Pip dependencies are cached using `requirements.txt` as the cache key.
 
 ## Architecture
 
