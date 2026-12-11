@@ -33,3 +33,29 @@ async def test_known_but_unconfigured_tool_is_returned_as_unavailable():
 
     assert result["ok"] is False
     assert result["error_type"] == "tool_unavailable"
+
+
+@pytest.mark.asyncio
+async def test_timeout_is_returned_as_structured_error():
+    async def timed_out_handler(arguments):
+        raise TimeoutError("service took too long")
+
+    executor = RegistryToolExecutor({"document_search": timed_out_handler})
+
+    result = await executor.execute("document_search", {"query": "architecture"})
+
+    assert result["ok"] is False
+    assert result["error_type"] == "tool_timeout"
+
+
+@pytest.mark.asyncio
+async def test_connection_failure_is_returned_as_api_error():
+    async def failed_handler(arguments):
+        raise ConnectionError("service unavailable")
+
+    executor = RegistryToolExecutor({"document_search": failed_handler})
+
+    result = await executor.execute("document_search", {"query": "architecture"})
+
+    assert result["ok"] is False
+    assert result["error_type"] == "api_error"

@@ -1,6 +1,7 @@
 """Validated tool execution and structured tool errors."""
 
 from collections.abc import Awaitable, Callable, Mapping
+import asyncio
 from typing import Any
 
 from pydantic import ValidationError
@@ -57,6 +58,18 @@ class RegistryToolExecutor:
 
         try:
             result = await handler(validated_arguments)
+        except (asyncio.TimeoutError, TimeoutError):
+            return {
+                "ok": False,
+                "error_type": "tool_timeout",
+                "message": f"The tool {name} timed out before completing.",
+            }
+        except (ConnectionError, OSError) as error:
+            return {
+                "ok": False,
+                "error_type": "api_error",
+                "message": f"The tool {name} could not reach its external service: {error}",
+            }
         except Exception as error:  # noqa: BLE001 - boundary converts tool failures
             return {
                 "ok": False,
