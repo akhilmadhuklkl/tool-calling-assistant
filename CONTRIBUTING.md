@@ -1,0 +1,30 @@
+# Contributing
+
+## Development setup
+
+1. Create and activate a Python 3.11–3.14 virtual environment.
+2. Install dependencies with `python -m pip install -r requirements.txt`.
+3. Copy `.env.example` to `.env` only when local configuration is needed.
+
+## Before opening a pull request
+
+Run the complete local verification command:
+
+```powershell
+./scripts/run_verify.ps1
+```
+
+This validates the environment template, checks formatting, runs Ruff, and
+executes the test suite. Do not include real credentials, personal data, or
+generated coverage artifacts in a pull request.
+
+## Changes and reviews
+
+- Use a focused branch and a descriptive commit message.
+- Add or update tests for behavior changes.
+- Update documentation when setup, API behavior, or security expectations change.
+- Keep deployment work deferred unless the task explicitly includes it.
+- Use the pull-request checklist and respond to review feedback clearly.
+
+For security concerns, follow [SECURITY.md](SECURITY.md) instead of opening a
+public issue.
