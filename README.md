@@ -17,6 +17,8 @@ An AI assistant foundation for WhatsApp, Instagram, and officially supported Lin
 
 Deployment is intentionally deferred.
 
+Security issues should be reported privately according to [SECURITY.md](SECURITY.md).
+
 GitHub Actions validates the environment template, checks dependencies, scans tracked and pending changes for common API-key and private-key patterns, runs Ruff, runs the full pytest suite, and enforces at least 85% application coverage across Python 3.11–3.14 on pushes to `main` and on pull requests. The workflow can also be started manually from the Actions tab. Pip dependencies are cached using `requirements.txt` as the cache key.
 
 Dependabot checks Python dependencies weekly and GitHub Actions dependencies monthly, opening reviewable update pull requests.
