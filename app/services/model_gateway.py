@@ -27,16 +27,16 @@ class OpenAIModelGateway:
     async def generate_response(
         self,
         message: IncomingMessage,
-        history: Sequence[IncomingMessage] = (),
+        history: Sequence[object] = (),
     ) -> str:
         """Generate a text response from the current message and recent history."""
 
         model_messages: list[dict[str, str]] = [
             {"role": "system", "content": self.system_prompt}
         ]
-        model_messages.extend(
-            {"role": "user", "content": previous.text} for previous in history
-        )
+        for previous in history:
+            role = getattr(previous, "role", "user")
+            model_messages.append({"role": role, "content": previous.text})
         model_messages.append({"role": "user", "content": message.text})
 
         completion = await self.client.chat.completions.create(

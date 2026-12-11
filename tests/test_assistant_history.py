@@ -1,0 +1,40 @@
+"""Tests for assistant and conversation-history integration."""
+
+import asyncio
+from datetime import datetime, timezone
+
+from app.models.messages import IncomingMessage, Platform
+from app.services.assistant import AssistantBackend
+from app.services.conversation_history import InMemoryConversationHistory
+
+
+class RecordingGateway:
+    def __init__(self):
+        self.histories = []
+
+    async def generate_response(self, message, history=()):
+        self.histories.append(tuple(history))
+        return "Assistant response"
+
+
+def test_assistant_records_incoming_and_outgoing_turns():
+    gateway = RecordingGateway()
+    history = InMemoryConversationHistory()
+    backend = AssistantBackend(gateway, conversation_history=history)
+    message = IncomingMessage(
+        platform=Platform.WHATSAPP,
+        external_message_id="message-1",
+        conversation_id="conversation-1",
+        sender_id="sender-1",
+        text="Hello",
+        received_at=datetime.now(timezone.utc),
+    )
+
+    response = asyncio.run(backend.handle_message(message))
+
+    assert response.text == "Assistant response"
+    assert [(turn.role, turn.text) for turn in history.get("conversation-1")] == [
+        ("user", "Hello"),
+        ("assistant", "Assistant response"),
+    ]
+    assert len(gateway.histories) == 1

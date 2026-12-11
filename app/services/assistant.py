@@ -5,6 +5,7 @@ from typing import Protocol
 
 from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
+from app.services.conversation_history import InMemoryConversationHistory
 
 
 class ModelGateway(Protocol):
@@ -13,7 +14,7 @@ class ModelGateway(Protocol):
     async def generate_response(
         self,
         message: IncomingMessage,
-        history: Sequence[IncomingMessage] = (),
+        history: Sequence[object] = (),
     ) -> str:
         """Generate a response for a normalized incoming message."""
 
@@ -45,23 +46,34 @@ class AssistantBackend:
         self,
         model_gateway: ModelGateway,
         conversation_store: ConversationStore | None = None,
+        conversation_history: InMemoryConversationHistory | None = None,
     ) -> None:
         self.model_gateway = model_gateway
         self.conversation_store = conversation_store or InMemoryConversationStore()
+        self.conversation_history = conversation_history
 
     async def handle_message(self, message: IncomingMessage) -> OutgoingResponse:
         """Process one normalized message and build a normalized response."""
 
-        history = await self.conversation_store.history_for(message.conversation_id)
+        history = (
+            self.conversation_history.get(message.conversation_id)
+            if self.conversation_history is not None
+            else await self.conversation_store.history_for(message.conversation_id)
+        )
         response_text = await self.model_gateway.generate_response(message, history)
+        if self.conversation_history is not None:
+            self.conversation_history.add_incoming(message)
 
         if isinstance(self.conversation_store, InMemoryConversationStore):
             await self.conversation_store.append(message)
 
-        return OutgoingResponse(
+        response = OutgoingResponse(
             platform=message.platform,
             conversation_id=message.conversation_id,
             recipient_id=message.sender_id,
             text=response_text,
             reply_to_message_id=message.external_message_id,
         )
+        if self.conversation_history is not None:
+            self.conversation_history.add_outgoing(response)
+        return response
