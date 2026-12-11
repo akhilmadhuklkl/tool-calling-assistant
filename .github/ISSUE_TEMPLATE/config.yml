@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/akhilmadhuklkl/tool-calling-assistant/security/policy
+    about: Report security concerns privately; do not include secrets in a public issue.
+  - name: Contribution guidance
+    url: https://github.com/akhilmadhuklkl/tool-calling-assistant/blob/main/CONTRIBUTING.md
+    about: Read the development and pull-request workflow before contributing.
