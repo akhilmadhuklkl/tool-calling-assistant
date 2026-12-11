@@ -28,6 +28,7 @@ class Settings(BaseSettings):
 
     instagram_access_token: SecretStr | None = None
     instagram_account_id: str | None = None
+    instagram_verify_token: SecretStr | None = None
 
     linkedin_client_id: str | None = None
     linkedin_client_secret: SecretStr | None = None

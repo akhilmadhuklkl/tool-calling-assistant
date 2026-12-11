@@ -1,0 +1,49 @@
+"""Instagram Messaging API webhook routes."""
+
+from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.responses import PlainTextResponse
+
+from app.core.config import Settings, get_settings
+from app.core.webhook_security import verify_hmac_sha256
+
+
+router = APIRouter(prefix="/webhooks/instagram", tags=["instagram"])
+
+
+@router.get("", response_class=PlainTextResponse)
+async def verify_instagram_webhook(
+    hub_mode: str = Query(alias="hub.mode"),
+    hub_verify_token: str = Query(alias="hub.verify_token"),
+    hub_challenge: str = Query(alias="hub.challenge"),
+    settings: Settings | None = None,
+) -> str:
+    """Complete Meta's Instagram webhook verification handshake."""
+
+    configured_settings = settings or get_settings()
+    expected_token = configured_settings.instagram_verify_token
+    if (
+        hub_mode != "subscribe"
+        or expected_token is None
+        or expected_token.get_secret_value() != hub_verify_token
+    ):
+        raise HTTPException(status_code=403, detail="Webhook verification failed")
+    return hub_challenge
+
+
+@router.post("")
+async def receive_instagram_webhook(request: Request) -> dict[str, str]:
+    """Validate and acknowledge an Instagram webhook event."""
+
+    payload = await request.body()
+    settings = get_settings()
+    signature = request.headers.get("X-Hub-Signature-256", "")
+    if (
+        settings.meta_app_secret is None
+        or not verify_hmac_sha256(
+            payload,
+            signature,
+            settings.meta_app_secret.get_secret_value(),
+        )
+    ):
+        raise HTTPException(status_code=403, detail="Webhook signature validation failed")
+    return {"status": "received"}
