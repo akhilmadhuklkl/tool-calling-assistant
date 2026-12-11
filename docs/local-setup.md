@@ -59,3 +59,11 @@ This checks that real `.env` files are not tracked and scans tracked source file
 ```
 
 This checks the local health, diagnostics, and unsigned-webhook rejection paths without contacting external services.
+
+## Validate environment setup
+
+```powershell
+.\scripts\validate_env.ps1
+```
+
+This validates the environment template and detects unchanged placeholders in a local `.env` file without printing secret values.
