@@ -34,3 +34,4 @@ if (Test-Path -LiteralPath $localPath) {
 }
 
 Write-Host "Environment template validation passed."
+exit 0
