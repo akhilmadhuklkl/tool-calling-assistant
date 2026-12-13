@@ -39,6 +39,32 @@ def test_whatsapp_signed_webhook_round_trip(monkeypatch):
     assert response.json() == {"status": "received"}
 
 
+def test_whatsapp_signed_webhook_can_dispatch_to_service(monkeypatch):
+    secret = "local-meta-secret"
+    monkeypatch.setattr(
+        "app.api.whatsapp.get_settings",
+        lambda: Settings(meta_app_secret=SecretStr(secret)),
+    )
+
+    class Service:
+        async def process(self, event):
+            assert event["entry"][0]["id"] == "business-account-1"
+            return {"received": 1, "processed": 1}
+
+    app.state.whatsapp_service = Service()
+    payload = load_fixture("whatsapp_text_message.json")
+
+    response = client.post(
+        "/webhooks/whatsapp",
+        content=payload,
+        headers={"X-Hub-Signature-256": signature(payload, secret)},
+    )
+
+    app.state.whatsapp_service = None
+    assert response.status_code == 200
+    assert response.json() == {"status": "processed", "received": 1, "processed": 1}
+
+
 def test_instagram_signed_webhook_round_trip(monkeypatch):
     secret = "local-meta-secret"
     monkeypatch.setattr(
