@@ -3,7 +3,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Platform(StrEnum):
@@ -31,4 +31,11 @@ class IncomingMessage(BaseModel):
     message_type: MessageType = MessageType.TEXT
     received_at: datetime
     raw_event_id: str | None = None
+
+    @field_validator("external_message_id", "conversation_id", "sender_id")
+    @classmethod
+    def reject_blank_values(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Value cannot be blank")
+        return value
 
