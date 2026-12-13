@@ -14,6 +14,7 @@ documentation.
 - [Security controls](security.md)
 - [Observability](observability.md)
 - [Release readiness](release.md)
+- [Remaining project tasks](remaining-tasks.md)
 
 ## Design and behavior
 
