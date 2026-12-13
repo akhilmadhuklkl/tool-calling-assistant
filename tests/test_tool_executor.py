@@ -143,3 +143,19 @@ async def test_non_serializable_handler_result_is_returned_as_tool_error():
 
     assert result["ok"] is False
     assert result["error_type"] == "tool_error"
+
+
+@pytest.mark.asyncio
+async def test_oversized_handler_result_is_returned_as_tool_error():
+    async def oversized_handler(arguments):
+        return {"matches": ["x" * 100]}
+
+    executor = RegistryToolExecutor(
+        {"document_search": oversized_handler},
+        settings=Settings(tool_max_result_chars=100),
+    )
+
+    result = await executor.execute("document_search", {"query": "architecture"})
+
+    assert result["ok"] is False
+    assert result["error_type"] == "tool_error"

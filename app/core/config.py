@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     max_agent_steps: int = Field(default=5, ge=1, le=5)
     tool_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
     tool_max_retries: int = Field(default=1, ge=0, le=3)
+    tool_max_result_chars: int = Field(default=20_000, ge=100, le=1_000_000)
     channel_http_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
     model_http_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
     model_max_retries: int = Field(default=2, ge=0, le=5)

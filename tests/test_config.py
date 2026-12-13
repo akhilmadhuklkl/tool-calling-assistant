@@ -21,6 +21,12 @@ def test_model_max_retries_can_be_configured():
     assert settings.model_max_retries == 4
 
 
+def test_tool_result_limit_can_be_configured():
+    settings = Settings(tool_max_result_chars=500)
+
+    assert settings.tool_max_result_chars == 500
+
+
 @pytest.mark.parametrize("value", [0, -1, 60.1])
 def test_channel_http_timeout_must_be_positive_and_bounded(value):
     with pytest.raises(ValidationError):

@@ -83,7 +83,9 @@ class RegistryToolExecutor:
                 )
                 if not isinstance(result, Mapping):
                     raise TypeError("Tool handlers must return a mapping")
-                json.dumps(result)
+                serialized_result = json.dumps(result)
+                if len(serialized_result) > self.settings.tool_max_result_chars:
+                    raise ValueError("Tool result exceeds the configured size limit")
                 logger.info(
                     "tool_succeeded",
                     tool=name,
