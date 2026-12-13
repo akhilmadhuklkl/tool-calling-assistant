@@ -80,3 +80,24 @@ async def test_gateway_rejects_empty_model_response():
 def test_gateway_requires_api_key():
     with pytest.raises(ValueError, match="OPENAI_API_KEY"):
         OpenAIModelGateway(settings=Settings())
+
+
+def test_gateway_passes_timeout_and_retry_settings_to_openai(monkeypatch):
+    captured = {}
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr("app.services.model_gateway.AsyncOpenAI", FakeOpenAI)
+
+    OpenAIModelGateway(
+        settings=Settings(
+            openai_api_key="test-key",
+            model_http_timeout_seconds=45,
+            model_max_retries=4,
+        )
+    )
+
+    assert captured["timeout"] == 45
+    assert captured["max_retries"] == 4
