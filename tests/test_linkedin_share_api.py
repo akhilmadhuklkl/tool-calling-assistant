@@ -12,6 +12,16 @@ def test_linkedin_share_requires_confirmation():
     assert "confirmation" in response.json()["detail"]
 
 
+def test_linkedin_share_requires_configured_client():
+    response = TestClient(app).post(
+        "/integrations/linkedin/share",
+        json={"author_urn": "urn:li:person:1", "text": "Hello", "confirmed": True},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "LinkedIn sharing is not configured"
+
+
 def test_linkedin_share_uses_injected_client():
     class Client:
         async def publish_text(self, author_urn, text, confirmed):
