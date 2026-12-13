@@ -4,8 +4,16 @@ from fastapi import FastAPI
 
 from app.api import health_router, instagram_router, linkedin_router, whatsapp_router
 
-app = FastAPI(title="Multi-Channel AI Assistant")
-app.include_router(whatsapp_router)
-app.include_router(instagram_router)
-app.include_router(linkedin_router)
-app.include_router(health_router)
+
+def create_app() -> FastAPI:
+    """Create the FastAPI application with all public routers registered."""
+
+    application = FastAPI(title="Multi-Channel AI Assistant")
+    application.include_router(whatsapp_router)
+    application.include_router(instagram_router)
+    application.include_router(linkedin_router)
+    application.include_router(health_router)
+    return application
+
+
+app = create_app()
