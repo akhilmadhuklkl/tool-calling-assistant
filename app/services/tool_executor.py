@@ -123,7 +123,7 @@ class RegistryToolExecutor:
                     "message": f"The tool {name} could not reach its external service.",
                 }
             except Exception:  # noqa: BLE001 - boundary converts tool failures
-                logger.exception(
+                logger.error(
                     "tool_failed",
                     tool=name,
                     duration_ms=round((time.perf_counter() - started_at) * 1000, 2),
