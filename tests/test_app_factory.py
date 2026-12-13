@@ -16,3 +16,13 @@ def test_app_factory_registers_all_public_route_groups():
 
     assert {"/health", "/ready", "/diagnostics", "/integration-status"}.issubset(paths)
     assert {"/webhooks/whatsapp", "/webhooks/instagram", "/webhooks/linkedin"}.issubset(paths)
+
+
+def test_app_factory_accepts_webhook_services():
+    whatsapp_service = object()
+    instagram_service = object()
+
+    application = create_app(whatsapp_service, instagram_service)
+
+    assert application.state.whatsapp_service is whatsapp_service
+    assert application.state.instagram_service is instagram_service
