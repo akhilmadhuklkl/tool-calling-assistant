@@ -48,14 +48,14 @@ async def receive_whatsapp_webhook(request: Request) -> dict[str, object]:
         )
     ):
         raise HTTPException(status_code=403, detail="Webhook signature validation failed")
-    service = getattr(request.app.state, "whatsapp_service", None)
-    if service is None:
-        return {"status": "received"}
-
     try:
         event = json.loads(payload)
     except json.JSONDecodeError as error:
         raise HTTPException(status_code=400, detail="Webhook payload must be valid JSON") from error
+
+    service = getattr(request.app.state, "whatsapp_service", None)
+    if service is None:
+        return {"status": "received"}
 
     counts = await service.process(event)
     return {"status": "processed", **counts}
