@@ -60,3 +60,16 @@ def test_history_is_bounded():
 def test_history_rejects_invalid_limit():
     with pytest.raises(ValueError):
         InMemoryConversationHistory(max_turns=0)
+
+
+def test_history_rejects_invalid_character_limit():
+    with pytest.raises(ValueError):
+        InMemoryConversationHistory(max_chars=0)
+
+
+def test_history_is_bounded_by_character_limit():
+    history = InMemoryConversationHistory(max_turns=10, max_chars=6)
+    history.add_incoming(incoming("conversation-1", "1234"))
+    history.add_incoming(incoming("conversation-1", "5678"))
+
+    assert [turn.text for turn in history.get("conversation-1")] == ["5678"]
