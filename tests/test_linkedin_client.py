@@ -71,6 +71,17 @@ async def test_exchange_code_builds_token_request():
 
 
 @pytest.mark.asyncio
+async def test_exchange_code_requires_code_and_credentials():
+    client = LinkedInClient(Settings())
+
+    with pytest.raises(ValueError, match="authorization code"):
+        await client.exchange_code(" ")
+
+    with pytest.raises(ValueError, match="client credentials"):
+        await client.exchange_code("code-1")
+
+
+@pytest.mark.asyncio
 async def test_publish_text_builds_linkedin_payload():
     captured = {}
 
