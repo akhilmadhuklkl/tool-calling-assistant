@@ -1,0 +1,29 @@
+from app.main import app
+from fastapi.testclient import TestClient
+
+
+def test_linkedin_share_requires_confirmation():
+    response = TestClient(app).post(
+        "/integrations/linkedin/share",
+        json={"author_urn": "urn:li:person:1", "text": "Hello"},
+    )
+
+    assert response.status_code == 400
+    assert "confirmation" in response.json()["detail"]
+
+
+def test_linkedin_share_uses_injected_client():
+    class Client:
+        async def publish_text(self, author_urn, text, confirmed):
+            assert confirmed is True
+            return {"id": "share-1"}
+
+    app.state.linkedin_client = Client()
+    response = TestClient(app).post(
+        "/integrations/linkedin/share",
+        json={"author_urn": "urn:li:person:1", "text": "Hello", "confirmed": True},
+    )
+    app.state.linkedin_client = None
+
+    assert response.status_code == 200
+    assert response.json() == {"id": "share-1"}

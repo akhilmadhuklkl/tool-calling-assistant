@@ -112,6 +112,15 @@ redirect URI are configured. Missing configuration returns HTTP 503. The
 caller must generate and validate the OAuth state value.
 
 ```text
+POST /integrations/linkedin/share
+```
+
+Accepts `author_urn`, `text`, and `confirmed`. The request must set
+`confirmed` to `true`; otherwise it returns HTTP 400. Sharing requires an
+injected configured LinkedIn client and is limited to explicitly confirmed
+posts.
+
+```text
 POST /webhooks/linkedin
 ```
 
