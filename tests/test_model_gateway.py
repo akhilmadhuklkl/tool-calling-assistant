@@ -88,6 +88,24 @@ async def test_gateway_rejects_response_without_choices():
 
 
 @pytest.mark.asyncio
+async def test_gateway_accepts_response_without_usage_metadata():
+    completion = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content="No usage"))],
+        usage=None,
+    )
+    tracker = CostTracker(TokenPricing(input_per_million=1.0, output_per_million=1.0))
+    gateway = OpenAIModelGateway(
+        settings=Settings(openai_api_key="test-key"),
+        cost_tracker=tracker,
+    )
+    gateway.client = FakeClient(completion)
+
+    assert await gateway.generate_response(_message()) == "No usage"
+    assert tracker.usage.input_tokens == 0
+    assert tracker.usage.output_tokens == 0
+
+
+@pytest.mark.asyncio
 async def test_gateway_normalizes_provider_failures():
     class FailingCompletions:
         async def create(self, **kwargs):
