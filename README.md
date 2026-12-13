@@ -8,6 +8,8 @@ Released under the [MIT License](LICENSE).
 
 Citation metadata is available in [CITATION.cff](CITATION.cff).
 
+The CI workflow is described in [docs/ci.md](docs/ci.md).
+
 ## Current scope
 
 - WhatsApp Business Cloud API webhook boundary and text-message flow
