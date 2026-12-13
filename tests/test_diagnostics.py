@@ -12,6 +12,7 @@ def test_diagnostics_excludes_secrets(monkeypatch):
         lambda: Settings(
             openai_api_key=SecretStr("should-not-appear"),
             app_environment="test",
+            channel_http_timeout_seconds=4.5,
         ),
     )
 
@@ -21,5 +22,6 @@ def test_diagnostics_excludes_secrets(monkeypatch):
     assert response.status_code == 200
     assert payload["environment"] == "test"
     assert payload["max_agent_steps"] == 5
+    assert payload["channel_http_timeout_seconds"] == 4.5
     assert "openai_api_key" not in payload
     assert "should-not-appear" not in response.text
