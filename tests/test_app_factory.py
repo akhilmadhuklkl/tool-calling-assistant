@@ -16,6 +16,10 @@ def test_app_factory_registers_all_public_route_groups():
 
     assert {"/health", "/ready", "/diagnostics", "/integration-status"}.issubset(paths)
     assert {"/webhooks/whatsapp", "/webhooks/instagram", "/webhooks/linkedin"}.issubset(paths)
+    assert {
+        "/integrations/linkedin/authorize",
+        "/integrations/linkedin/share",
+    }.issubset(paths)
 
 
 def test_app_factory_accepts_webhook_services():
