@@ -50,6 +50,7 @@ async def diagnostics() -> dict[str, object]:
         "model_max_response_chars": settings.model_max_response_chars,
         "conversation_max_turns": settings.conversation_max_turns,
         "conversation_max_chars": settings.conversation_max_chars,
+        "webhook_max_body_bytes": settings.webhook_max_body_bytes,
     }
 
 

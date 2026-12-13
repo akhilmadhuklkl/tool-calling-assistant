@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     model_max_response_chars: int = Field(default=10_000, ge=100, le=100_000)
     conversation_max_turns: int = Field(default=20, ge=1, le=100)
     conversation_max_chars: int = Field(default=40_000, ge=1_000, le=1_000_000)
+    webhook_max_body_bytes: int = Field(default=1_000_000, ge=1_024, le=10_000_000)
 
     whatsapp_allowed_users: str = ""
     whatsapp_rate_limit_requests: int = Field(default=20, ge=1, le=10_000)

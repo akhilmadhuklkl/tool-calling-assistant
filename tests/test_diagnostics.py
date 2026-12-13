@@ -19,6 +19,7 @@ def test_diagnostics_excludes_secrets(monkeypatch):
             tool_max_result_chars=30_000,
             conversation_max_turns=40,
             conversation_max_chars=80_000,
+            webhook_max_body_bytes=2_000_000,
         ),
     )
 
@@ -35,5 +36,6 @@ def test_diagnostics_excludes_secrets(monkeypatch):
     assert payload["tool_max_result_chars"] == 30_000
     assert payload["conversation_max_turns"] == 40
     assert payload["conversation_max_chars"] == 80_000
+    assert payload["webhook_max_body_bytes"] == 2_000_000
     assert "openai_api_key" not in payload
     assert "should-not-appear" not in response.text

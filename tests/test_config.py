@@ -40,6 +40,12 @@ def test_conversation_limits_can_be_configured():
     assert settings.conversation_max_chars == 80_000
 
 
+def test_webhook_body_limit_can_be_configured():
+    settings = Settings(webhook_max_body_bytes=2_000_000)
+
+    assert settings.webhook_max_body_bytes == 2_000_000
+
+
 @pytest.mark.parametrize("value", [0, -1, 60.1])
 def test_channel_http_timeout_must_be_positive_and_bounded(value):
     with pytest.raises(ValidationError):

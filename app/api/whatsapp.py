@@ -39,6 +39,8 @@ async def receive_whatsapp_webhook(request: Request) -> dict[str, object]:
     payload = await request.body()
     signature = request.headers.get("X-Hub-Signature-256", "")
     settings = get_settings()
+    if len(payload) > settings.webhook_max_body_bytes:
+        raise HTTPException(status_code=413, detail="Webhook payload is too large")
     if (
         settings.meta_app_secret is None
         or not verify_hmac_sha256(
