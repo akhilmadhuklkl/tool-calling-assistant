@@ -35,6 +35,17 @@ class OpenAIModelGateway:
             max_retries=self.settings.model_max_retries,
         )
 
+    async def aclose(self) -> None:
+        """Close the underlying OpenAI client."""
+
+        await self.client.close()
+
+    async def __aenter__(self) -> "OpenAIModelGateway":
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback) -> None:
+        await self.aclose()
+
     async def generate_response(
         self,
         message: IncomingMessage,

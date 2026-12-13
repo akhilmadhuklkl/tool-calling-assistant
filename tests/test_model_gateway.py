@@ -144,3 +144,23 @@ def test_gateway_passes_timeout_and_retry_settings_to_openai(monkeypatch):
 
     assert captured["timeout"] == 45
     assert captured["max_retries"] == 4
+
+
+@pytest.mark.asyncio
+async def test_gateway_context_manager_closes_client(monkeypatch):
+    closed = False
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            pass
+
+        async def close(self):
+            nonlocal closed
+            closed = True
+
+    monkeypatch.setattr("app.services.model_gateway.AsyncOpenAI", FakeOpenAI)
+
+    async with OpenAIModelGateway(settings=Settings(openai_api_key="test-key")):
+        pass
+
+    assert closed
