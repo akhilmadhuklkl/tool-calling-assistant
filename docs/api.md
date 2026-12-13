@@ -119,6 +119,9 @@ storage and are never returned by diagnostics.
 The exchange also validates that the provider returns a non-empty
 `access_token` before the response is accepted.
 
+Platform response clients similarly require successful API responses to be JSON
+objects before returning them to application code.
+
 ```text
 POST /integrations/linkedin/share
 ```
