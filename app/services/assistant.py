@@ -31,14 +31,26 @@ class ConversationStore(Protocol):
 class InMemoryConversationStore:
     """Small local store for development and tests."""
 
-    def __init__(self) -> None:
+    def __init__(self, max_turns: int = 20, max_chars: int = 40_000) -> None:
+        if max_turns < 1:
+            raise ValueError("max_turns must be at least 1")
+        if max_chars < 1:
+            raise ValueError("max_chars must be at least 1")
+        self.max_turns = max_turns
+        self.max_chars = max_chars
         self._messages: dict[str, list[IncomingMessage]] = {}
 
     async def history_for(self, conversation_id: str) -> Sequence[IncomingMessage]:
         return tuple(self._messages.get(conversation_id, ()))
 
     async def append(self, message: IncomingMessage) -> None:
-        self._messages.setdefault(message.conversation_id, []).append(message)
+        messages = self._messages.setdefault(message.conversation_id, [])
+        messages.append(message)
+        while len(messages) > 1 and (
+            len(messages) > self.max_turns
+            or sum(len(item.text) for item in messages) > self.max_chars
+        ):
+            messages.pop(0)
 
 
 class AssistantBackend:

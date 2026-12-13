@@ -4,7 +4,7 @@ import asyncio
 from datetime import UTC, datetime
 
 from app.models.messages import IncomingMessage, Platform
-from app.services.assistant import AssistantBackend
+from app.services.assistant import AssistantBackend, InMemoryConversationStore
 from app.services.conversation_history import InMemoryConversationHistory
 from app.services.model_gateway import ModelGatewayError
 
@@ -60,3 +60,12 @@ def test_assistant_returns_safe_fallback_when_model_provider_fails():
     response = asyncio.run(backend.handle_message(message))
 
     assert "temporarily unable" in response.text
+
+
+def test_default_conversation_store_rejects_invalid_limits():
+    import pytest
+
+    with pytest.raises(ValueError):
+        InMemoryConversationStore(max_turns=0)
+    with pytest.raises(ValueError):
+        InMemoryConversationStore(max_chars=0)
