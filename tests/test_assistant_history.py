@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from app.models.messages import IncomingMessage, Platform
 from app.services.assistant import AssistantBackend
 from app.services.conversation_history import InMemoryConversationHistory
+from app.services.model_gateway import ModelGatewayError
 
 
 class RecordingGateway:
@@ -15,6 +16,11 @@ class RecordingGateway:
     async def generate_response(self, message, history=()):
         self.histories.append(tuple(history))
         return "Assistant response"
+
+
+class FailingGateway:
+    async def generate_response(self, message, history=()):
+        raise ModelGatewayError("provider unavailable")
 
 
 def test_assistant_records_incoming_and_outgoing_turns():
@@ -38,3 +44,19 @@ def test_assistant_records_incoming_and_outgoing_turns():
         ("assistant", "Assistant response"),
     ]
     assert len(gateway.histories) == 1
+
+
+def test_assistant_returns_safe_fallback_when_model_provider_fails():
+    backend = AssistantBackend(FailingGateway())
+    message = IncomingMessage(
+        platform=Platform.WHATSAPP,
+        external_message_id="message-2",
+        conversation_id="conversation-2",
+        sender_id="sender-2",
+        text="Hello",
+        received_at=datetime.now(UTC),
+    )
+
+    response = asyncio.run(backend.handle_message(message))
+
+    assert "temporarily unable" in response.text

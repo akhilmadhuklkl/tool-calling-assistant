@@ -6,6 +6,7 @@ from typing import Protocol
 from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
 from app.services.conversation_history import InMemoryConversationHistory
+from app.services.model_gateway import ModelGatewayError
 
 
 class ModelGateway(Protocol):
@@ -60,7 +61,13 @@ class AssistantBackend:
             if self.conversation_history is not None
             else await self.conversation_store.history_for(message.conversation_id)
         )
-        response_text = await self.model_gateway.generate_response(message, history)
+        try:
+            response_text = await self.model_gateway.generate_response(message, history)
+        except ModelGatewayError:
+            response_text = (
+                "I’m sorry, but I’m temporarily unable to generate a response. "
+                "Please try again shortly."
+            )
         if self.conversation_history is not None:
             self.conversation_history.add_incoming(message)
 
