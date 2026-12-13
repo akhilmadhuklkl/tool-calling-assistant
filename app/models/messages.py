@@ -32,10 +32,10 @@ class IncomingMessage(BaseModel):
     received_at: datetime
     raw_event_id: str | None = None
 
-    @field_validator("external_message_id", "conversation_id", "sender_id")
+    @field_validator("external_message_id", "conversation_id", "sender_id", "raw_event_id")
     @classmethod
-    def reject_blank_values(cls, value: str) -> str:
-        if not value.strip():
+    def reject_blank_values(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
             raise ValueError("Value cannot be blank")
         return value
 

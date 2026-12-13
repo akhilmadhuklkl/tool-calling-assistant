@@ -19,3 +19,16 @@ def test_incoming_message_rejects_blank_text_fields(field):
 
     with pytest.raises(ValidationError):
         IncomingMessage(**values)
+
+
+def test_incoming_message_rejects_blank_raw_event_id():
+    with pytest.raises(ValidationError):
+        IncomingMessage(
+            platform=Platform.WHATSAPP,
+            external_message_id="message-1",
+            conversation_id="conversation-1",
+            sender_id="sender-1",
+            text="Hello",
+            received_at=datetime.now(UTC),
+            raw_event_id=" ",
+        )
