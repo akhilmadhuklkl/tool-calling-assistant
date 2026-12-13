@@ -124,6 +124,13 @@ Every request will record:
 
 Secrets and access tokens must never be written to logs.
 
+### Application composition
+
+`app.main.create_app()` registers the API routers and accepts optional WhatsApp
+and Instagram processing services. This keeps external service wiring explicit
+and testable while the default module-level `app` remains available for local
+development.
+
 ## Security boundaries
 
 - Only official platform APIs will be used.
