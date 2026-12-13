@@ -116,6 +116,8 @@ After the provider redirects back with an approved code, the LinkedIn client
 can exchange it through the official token endpoint using the configured client
 ID, client secret, and redirect URI. Tokens must remain in protected secret
 storage and are never returned by diagnostics.
+The exchange also validates that the provider returns a non-empty
+`access_token` before the response is accepted.
 
 ```text
 POST /integrations/linkedin/share
