@@ -16,7 +16,9 @@ class WhatsAppClient:
     ) -> None:
         self.settings = settings or get_settings()
         self._owns_http_client = http_client is None
-        self.http_client = http_client or httpx.AsyncClient(timeout=10.0)
+        self.http_client = http_client or httpx.AsyncClient(
+            timeout=self.settings.channel_http_timeout_seconds
+        )
 
     async def aclose(self) -> None:
         """Close the HTTP client when this instance created it."""

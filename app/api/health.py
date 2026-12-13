@@ -43,6 +43,7 @@ async def diagnostics() -> dict[str, object]:
         "model": settings.openai_model,
         "max_agent_steps": settings.max_agent_steps,
         "tool_timeout_seconds": settings.tool_timeout_seconds,
+        "channel_http_timeout_seconds": settings.channel_http_timeout_seconds,
     }
 
 
