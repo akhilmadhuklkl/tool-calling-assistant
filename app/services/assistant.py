@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from typing import Protocol
 
+from app.core.logging_config import get_logger
 from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
 from app.services.conversation_history import InMemoryConversationHistory
@@ -52,6 +53,7 @@ class AssistantBackend:
         self.model_gateway = model_gateway
         self.conversation_store = conversation_store or InMemoryConversationStore()
         self.conversation_history = conversation_history
+        self.logger = get_logger(__name__)
 
     async def handle_message(self, message: IncomingMessage) -> OutgoingResponse:
         """Process one normalized message and build a normalized response."""
@@ -64,6 +66,11 @@ class AssistantBackend:
         try:
             response_text = await self.model_gateway.generate_response(message, history)
         except ModelGatewayError:
+            self.logger.warning(
+                "model_provider_failure",
+                platform=message.platform,
+                conversation_id=message.conversation_id,
+            )
             response_text = (
                 "I’m sorry, but I’m temporarily unable to generate a response. "
                 "Please try again shortly."
