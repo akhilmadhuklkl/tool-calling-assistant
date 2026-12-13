@@ -4,6 +4,8 @@
 
 An AI assistant foundation for WhatsApp, Instagram, and officially supported LinkedIn capabilities. The project receives channel messages, normalizes them, selects validated tools when needed, generates a response, and sends it back through the originating channel.
 
+See the [documentation hub](docs/README.md) for setup, architecture, API, CI, and workflow guides.
+
 Released under the [MIT License](LICENSE).
 
 Citation metadata is available in [CITATION.cff](CITATION.cff).
