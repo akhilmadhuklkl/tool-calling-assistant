@@ -74,6 +74,10 @@ X-Hub-Signature-256: sha256=...
 ```
 
 The signature is verified with `META_APP_SECRET`. Invalid or missing signatures return HTTP 403.
+When a WhatsApp processing service is attached to the FastAPI application, the
+verified JSON event is dispatched to it and processing counts are returned.
+Without a configured service, the endpoint returns `{"status":"received"}`.
+Malformed JSON returns HTTP 400 after signature validation.
 
 ## Instagram webhook verification
 
@@ -90,6 +94,9 @@ POST /webhooks/instagram
 ```
 
 The request requires the same `X-Hub-Signature-256` header format and is verified with `META_APP_SECRET`.
+Verified events are dispatched to an attached Instagram processing service when
+configured; otherwise the endpoint acknowledges receipt. Malformed JSON returns
+HTTP 400 after signature validation.
 
 ## LinkedIn event boundary
 
