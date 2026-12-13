@@ -10,6 +10,7 @@ documentation.
 - [Python environment](python-environment.md)
 - [CI workflow](ci.md)
 - [Troubleshooting](troubleshooting.md)
+- [Testing](testing.md)
 
 ## Design and behavior
 

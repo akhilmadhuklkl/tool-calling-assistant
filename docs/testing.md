@@ -1,0 +1,48 @@
+# Testing
+
+## Full verification
+
+Run the project verification wrapper before committing:
+
+```powershell
+./scripts/run_verify.ps1
+```
+
+It validates the environment template, checks formatting, runs Ruff, and
+executes the complete test suite.
+
+## Focused test commands
+
+Run all tests directly:
+
+```powershell
+python -m pytest -q
+```
+
+Run a specific test file or test name:
+
+```powershell
+python -m pytest -q tests/test_api.py
+python -m pytest -q -k webhook
+```
+
+## Coverage
+
+Generate a terminal coverage report and XML report locally:
+
+```powershell
+python -m pytest -q --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml
+```
+
+CI requires at least 85% total application coverage.
+
+## API smoke test
+
+The in-process smoke test checks health, diagnostics, and unsigned-webhook
+rejection without external credentials:
+
+```powershell
+./scripts/run_smoke_test.ps1
+```
+
+The smoke test is also executed in every CI matrix job.
