@@ -112,6 +112,11 @@ redirect URI are configured. Missing configuration returns HTTP 503. The
 caller must generate and validate the required 1–256 character OAuth state
 value.
 
+After the provider redirects back with an approved code, the LinkedIn client
+can exchange it through the official token endpoint using the configured client
+ID, client secret, and redirect URI. Tokens must remain in protected secret
+storage and are never returned by diagnostics.
+
 ```text
 POST /integrations/linkedin/share
 ```
