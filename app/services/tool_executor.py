@@ -108,13 +108,12 @@ class RegistryToolExecutor:
                     "error_type": "tool_timeout",
                     "message": f"The tool {name} timed out before completing.",
                 }
-            except (ConnectionError, OSError) as error:
+            except (ConnectionError, OSError):
                 logger.warning(
                     "tool_api_error",
                     tool=name,
                     attempt=attempt + 1,
                     duration_ms=round((time.perf_counter() - started_at) * 1000, 2),
-                    error=str(error),
                 )
                 if attempt < self.settings.tool_max_retries:
                     continue
