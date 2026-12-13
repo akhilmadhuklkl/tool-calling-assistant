@@ -73,3 +73,7 @@ This validates the environment template and detects unchanged placeholders in a 
 Set `CHANNEL_HTTP_TIMEOUT_SECONDS` in `.env` to control how long WhatsApp,
 Instagram, and LinkedIn outbound requests may wait. The accepted range is
 greater than 0 and at most 60 seconds; the default is 10 seconds.
+
+Set `MODEL_HTTP_TIMEOUT_SECONDS` to control how long model-provider requests
+may wait. The accepted range is greater than 0 and at most 120 seconds; the
+default is 30 seconds.
