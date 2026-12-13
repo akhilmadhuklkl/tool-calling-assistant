@@ -2,7 +2,7 @@
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.channels.linkedin_client import LinkedInClient
 from app.core.config import get_settings
@@ -18,6 +18,13 @@ class LinkedInShareRequest(BaseModel):
     author_urn: str = Field(min_length=1)
     text: str = Field(min_length=1, max_length=10_000)
     confirmed: bool = False
+
+    @field_validator("author_urn", "text")
+    @classmethod
+    def reject_blank_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Value cannot be blank")
+        return value
 
 
 @router.get("/integrations/linkedin/authorize")
