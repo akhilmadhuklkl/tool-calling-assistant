@@ -12,6 +12,7 @@ documentation.
 - [Troubleshooting](troubleshooting.md)
 - [Testing](testing.md)
 - [Security controls](security.md)
+- [Observability](observability.md)
 
 ## Design and behavior
 
