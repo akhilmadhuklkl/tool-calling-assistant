@@ -80,6 +80,8 @@ class RegistryToolExecutor:
                     handler(validated_arguments),
                     timeout=self.settings.tool_timeout_seconds,
                 )
+                if not isinstance(result, Mapping):
+                    raise TypeError("Tool handlers must return a mapping")
                 logger.info(
                     "tool_succeeded",
                     tool=name,

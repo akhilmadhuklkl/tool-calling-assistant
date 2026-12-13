@@ -115,3 +115,17 @@ async def test_tool_execution_records_usage():
 
     assert tracker.usage.tool_calls == 1
     assert tracker.usage.external_api_calls == 1
+
+
+@pytest.mark.asyncio
+async def test_malformed_handler_result_is_returned_as_tool_error():
+    async def malformed_handler(arguments):
+        return ["not", "a", "mapping"]
+
+    executor = RegistryToolExecutor({"document_search": malformed_handler})
+
+    result = await executor.execute("document_search", {"query": "architecture"})
+
+    assert result["ok"] is False
+    assert result["error_type"] == "tool_error"
+    assert "must return a mapping" in result["message"]
