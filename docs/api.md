@@ -118,7 +118,8 @@ POST /integrations/linkedin/share
 Accepts `author_urn`, `text`, and `confirmed`. The request must set
 `confirmed` to `true`; otherwise it returns HTTP 400. Sharing requires an
 injected configured LinkedIn client and is limited to explicitly confirmed
-posts.
+posts. Missing configuration returns HTTP 503; provider failures return HTTP
+503 with a generic temporary-unavailability message.
 
 ```text
 POST /webhooks/linkedin
