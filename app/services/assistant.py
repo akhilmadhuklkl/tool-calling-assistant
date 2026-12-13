@@ -116,3 +116,9 @@ class AssistantBackend:
         close = getattr(self.model_gateway, "aclose", None)
         if close is not None:
             await close()
+
+    async def __aenter__(self) -> "AssistantBackend":
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback) -> None:
+        await self.aclose()

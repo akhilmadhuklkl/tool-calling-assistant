@@ -111,3 +111,24 @@ def test_assistant_closes_gateway_resources():
     asyncio.run(backend.aclose())
 
     assert gateway.closed
+
+
+def test_assistant_context_manager_closes_gateway_resources():
+    import asyncio
+
+    class ClosableGateway:
+        def __init__(self):
+            self.closed = False
+
+        async def aclose(self):
+            self.closed = True
+
+    gateway = ClosableGateway()
+
+    async def run():
+        async with AssistantBackend(gateway):
+            pass
+
+    asyncio.run(run())
+
+    assert gateway.closed
