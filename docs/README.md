@@ -11,6 +11,7 @@ documentation.
 - [CI workflow](ci.md)
 - [Troubleshooting](troubleshooting.md)
 - [Testing](testing.md)
+- [Security controls](security.md)
 
 ## Design and behavior
 
