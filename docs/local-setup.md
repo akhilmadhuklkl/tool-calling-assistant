@@ -92,3 +92,6 @@ Set `CONVERSATION_MAX_TURNS` and `CONVERSATION_MAX_CHARS` to control the amount
 of recent conversation retained for model context. They default to 20 turns and
 40,000 characters; the configured values are bounded to prevent unbounded
 memory and context growth.
+
+Set `WEBHOOK_MAX_BODY_BYTES` to limit incoming WhatsApp and Instagram request
+body size. It accepts 1,024–10,000,000 bytes and defaults to 1,000,000 bytes.
