@@ -21,6 +21,10 @@ platform’s secret store. They must not be committed, included in logs, or
 copied into issue reports. The repository security scan checks tracked and
 pending changes for common credential patterns.
 
+Tool failures are returned with safe generic messages. Structured logs retain
+tool names, event types, attempts, and timing, but omit raw connection errors
+and exception traces that could contain sensitive provider details.
+
 ## Scope boundaries
 
 Deployment, live platform credentials, and production secret management remain
