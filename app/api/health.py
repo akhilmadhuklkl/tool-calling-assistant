@@ -44,3 +44,42 @@ async def diagnostics() -> dict[str, object]:
         "max_agent_steps": settings.max_agent_steps,
         "tool_timeout_seconds": settings.tool_timeout_seconds,
     }
+
+
+@router.get("/integration-status")
+async def integration_status() -> dict[str, object]:
+    """Report credential presence without returning secret values."""
+
+    settings = get_settings()
+
+    def status(required: dict[str, bool]) -> dict[str, object]:
+        missing = [name for name, present in required.items() if not present]
+        return {"configured": not missing, "missing": missing}
+
+    return {
+        "openai": status({"OPENAI_API_KEY": settings.openai_api_key is not None}),
+        "whatsapp": status(
+            {
+                "META_APP_SECRET": settings.meta_app_secret is not None,
+                "WHATSAPP_ACCESS_TOKEN": settings.whatsapp_access_token is not None,
+                "WHATSAPP_PHONE_NUMBER_ID": bool(settings.whatsapp_phone_number_id),
+                "WHATSAPP_VERIFY_TOKEN": settings.whatsapp_verify_token is not None,
+            }
+        ),
+        "instagram": status(
+            {
+                "META_APP_SECRET": settings.meta_app_secret is not None,
+                "INSTAGRAM_ACCESS_TOKEN": settings.instagram_access_token is not None,
+                "INSTAGRAM_ACCOUNT_ID": bool(settings.instagram_account_id),
+                "INSTAGRAM_VERIFY_TOKEN": settings.instagram_verify_token is not None,
+            }
+        ),
+        "linkedin": status(
+            {
+                "LINKEDIN_CLIENT_ID": bool(settings.linkedin_client_id),
+                "LINKEDIN_CLIENT_SECRET": settings.linkedin_client_secret is not None,
+                "LINKEDIN_REDIRECT_URI": bool(settings.linkedin_redirect_uri),
+                "LINKEDIN_ACCESS_TOKEN": settings.linkedin_access_token is not None,
+            }
+        ),
+    }
