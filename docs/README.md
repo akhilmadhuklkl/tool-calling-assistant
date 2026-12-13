@@ -9,6 +9,7 @@ documentation.
 - [Local setup](local-setup.md)
 - [Python environment](python-environment.md)
 - [CI workflow](ci.md)
+- [Troubleshooting](troubleshooting.md)
 
 ## Design and behavior
 
