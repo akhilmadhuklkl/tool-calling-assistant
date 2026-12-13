@@ -32,3 +32,9 @@ def test_linkedin_authorize_rejects_oversized_state():
     response = TestClient(app).get(f"/integrations/linkedin/authorize?state={'x' * 257}")
 
     assert response.status_code == 422
+
+
+def test_linkedin_authorize_requires_state():
+    response = TestClient(app).get("/integrations/linkedin/authorize")
+
+    assert response.status_code == 422
