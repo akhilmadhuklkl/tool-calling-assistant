@@ -23,6 +23,17 @@ class FailingGateway:
         raise ModelGatewayError("provider unavailable")
 
 
+def store_message(text: str) -> IncomingMessage:
+    return IncomingMessage(
+        platform=Platform.WHATSAPP,
+        external_message_id=f"store-{text}",
+        conversation_id="conversation-3",
+        sender_id="sender-3",
+        text=text,
+        received_at=datetime.now(UTC),
+    )
+
+
 def test_assistant_records_incoming_and_outgoing_turns():
     gateway = RecordingGateway()
     history = InMemoryConversationHistory()
@@ -69,3 +80,16 @@ def test_default_conversation_store_rejects_invalid_limits():
         InMemoryConversationStore(max_turns=0)
     with pytest.raises(ValueError):
         InMemoryConversationStore(max_chars=0)
+
+
+def test_default_conversation_store_is_bounded():
+    import asyncio
+
+    store = InMemoryConversationStore(max_turns=2, max_chars=20)
+    asyncio.run(store.append(store_message("first")))
+    asyncio.run(store.append(store_message("second")))
+    asyncio.run(store.append(store_message("third")))
+
+    messages = asyncio.run(store.history_for("conversation-3"))
+
+    assert [message.text for message in messages] == ["second", "third"]
