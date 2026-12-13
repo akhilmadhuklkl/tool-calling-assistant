@@ -6,9 +6,11 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse
 
 from app.core.config import Settings, get_settings
+from app.core.logging_config import get_logger
 from app.core.webhook_security import verify_hmac_sha256
 
 router = APIRouter(prefix="/webhooks/whatsapp", tags=["whatsapp"])
+logger = get_logger(__name__)
 
 
 @router.get("", response_class=PlainTextResponse)
@@ -59,5 +61,9 @@ async def receive_whatsapp_webhook(request: Request) -> dict[str, object]:
     if service is None:
         return {"status": "received"}
 
-    counts = await service.process(event)
+    try:
+        counts = await service.process(event)
+    except Exception:  # noqa: BLE001 - webhook boundary hides internal details
+        logger.error("whatsapp_webhook_processing_failed")
+        raise HTTPException(status_code=503, detail="Webhook processing is temporarily unavailable") from None
     return {"status": "processed", **counts}
