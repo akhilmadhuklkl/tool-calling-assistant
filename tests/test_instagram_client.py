@@ -64,3 +64,11 @@ async def test_aclose_does_not_close_injected_http_client():
 
     assert not http_client.is_closed
     await http_client.aclose()
+
+
+@pytest.mark.asyncio
+async def test_context_manager_closes_owned_http_client():
+    async with InstagramClient(Settings()) as client:
+        owned_client = client.http_client
+
+    assert owned_client.is_closed
