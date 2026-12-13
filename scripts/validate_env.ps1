@@ -10,12 +10,16 @@ if (-not (Test-Path -LiteralPath $examplePath)) {
 
 $requiredKeys = @(
     "OPENAI_API_KEY",
+    "META_APP_SECRET",
     "WHATSAPP_VERIFY_TOKEN",
     "WHATSAPP_ACCESS_TOKEN",
+    "WHATSAPP_PHONE_NUMBER_ID",
     "INSTAGRAM_VERIFY_TOKEN",
     "INSTAGRAM_ACCESS_TOKEN",
+    "INSTAGRAM_ACCOUNT_ID",
     "LINKEDIN_CLIENT_ID",
-    "LINKEDIN_CLIENT_SECRET"
+    "LINKEDIN_CLIENT_SECRET",
+    "LINKEDIN_REDIRECT_URI"
 )
 
 $exampleText = Get-Content -LiteralPath $examplePath -Raw
