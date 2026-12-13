@@ -216,3 +216,27 @@ def test_signed_whatsapp_webhook_hides_processing_failure(monkeypatch):
 
     assert response.status_code == 503
     assert "internal provider secret" not in response.text
+
+
+def test_signed_instagram_webhook_hides_processing_failure(monkeypatch):
+    secret = "local-meta-secret"
+    monkeypatch.setattr(
+        "app.api.instagram.get_settings",
+        lambda: Settings(meta_app_secret=SecretStr(secret)),
+    )
+
+    class Service:
+        async def process(self, event):
+            raise RuntimeError("internal provider secret")
+
+    app.state.instagram_service = Service()
+    payload = load_fixture("instagram_text_message.json")
+    response = client.post(
+        "/webhooks/instagram",
+        content=payload,
+        headers={"X-Hub-Signature-256": signature(payload, secret)},
+    )
+    app.state.instagram_service = None
+
+    assert response.status_code == 503
+    assert "internal provider secret" not in response.text
