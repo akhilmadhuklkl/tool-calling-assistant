@@ -84,3 +84,8 @@ failures. It accepts 0–5 retries and defaults to 2.
 Set `TOOL_MAX_RESULT_CHARS` to limit the serialized size of a tool result before
 it is returned to the model loop. It accepts 100–1,000,000 characters and
 defaults to 20,000.
+
+Set `CONVERSATION_MAX_TURNS` and `CONVERSATION_MAX_CHARS` to control the amount
+of recent conversation retained for model context. They default to 20 turns and
+40,000 characters; the configured values are bounded to prevent unbounded
+memory and context growth.
