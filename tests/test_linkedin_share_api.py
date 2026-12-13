@@ -1,3 +1,4 @@
+import httpx
 from app.main import app
 from fastapi.testclient import TestClient
 
@@ -37,3 +38,20 @@ def test_linkedin_share_uses_injected_client():
 
     assert response.status_code == 200
     assert response.json() == {"id": "share-1"}
+
+
+def test_linkedin_share_hides_provider_failure():
+    class Client:
+        async def publish_text(self, author_urn, text, confirmed):
+            raise httpx.ConnectError("provider secret")
+
+    app.state.linkedin_client = Client()
+    response = TestClient(app).post(
+        "/integrations/linkedin/share",
+        json={"author_urn": "urn:li:person:1", "text": "Hello", "confirmed": True},
+    )
+    app.state.linkedin_client = None
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "LinkedIn sharing is temporarily unavailable"
+    assert "provider secret" not in response.text

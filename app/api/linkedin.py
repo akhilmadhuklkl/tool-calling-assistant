@@ -1,5 +1,6 @@
 """LinkedIn routes limited to officially supported capabilities."""
 
+import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
@@ -41,6 +42,8 @@ async def linkedin_share(request: LinkedInShareRequest, http_request: Request) -
         return await client.publish_text(request.author_urn, request.text, confirmed=True)
     except ValueError as error:
         raise HTTPException(status_code=503, detail="LinkedIn sharing is not configured") from error
+    except httpx.HTTPError as error:
+        raise HTTPException(status_code=503, detail="LinkedIn sharing is temporarily unavailable") from error
 
 
 @router.post("/webhooks/linkedin", status_code=501)
