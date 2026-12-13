@@ -51,3 +51,14 @@ async def test_publish_text_builds_linkedin_payload():
     assert result["id"] == "urn:li:share:1"
     assert captured["authorization"] == "Bearer access-token"
     assert "Approved post" in captured["json"]
+
+
+@pytest.mark.asyncio
+async def test_aclose_does_not_close_injected_http_client():
+    http_client = httpx.AsyncClient()
+    client = LinkedInClient(Settings(), http_client=http_client)
+
+    await client.aclose()
+
+    assert not http_client.is_closed
+    await http_client.aclose()

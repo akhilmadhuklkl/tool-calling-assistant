@@ -20,7 +20,14 @@ class LinkedInClient:
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self.settings = settings or get_settings()
+        self._owns_http_client = http_client is None
         self.http_client = http_client or httpx.AsyncClient(timeout=10.0)
+
+    async def aclose(self) -> None:
+        """Close the HTTP client when this instance created it."""
+
+        if self._owns_http_client:
+            await self.http_client.aclose()
 
     def authorization_url(self, state: str) -> str:
         """Build the OAuth URL for explicit member authorization."""
