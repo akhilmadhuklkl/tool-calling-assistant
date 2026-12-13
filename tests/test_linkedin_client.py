@@ -80,6 +80,15 @@ async def test_exchange_code_requires_code_and_credentials():
     with pytest.raises(ValueError, match="client credentials"):
         await client.exchange_code("code-1")
 
+    configured_client = LinkedInClient(
+        Settings(
+            linkedin_client_id="client-1",
+            linkedin_client_secret=SecretStr("secret-1"),
+        )
+    )
+    with pytest.raises(ValueError, match="redirect URI"):
+        await configured_client.exchange_code("code-1")
+
 
 @pytest.mark.asyncio
 async def test_exchange_code_raises_for_provider_failure():
