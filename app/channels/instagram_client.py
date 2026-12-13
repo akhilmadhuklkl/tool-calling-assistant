@@ -15,7 +15,14 @@ class InstagramClient:
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self.settings = settings or get_settings()
+        self._owns_http_client = http_client is None
         self.http_client = http_client or httpx.AsyncClient(timeout=10.0)
+
+    async def aclose(self) -> None:
+        """Close the HTTP client when this instance created it."""
+
+        if self._owns_http_client:
+            await self.http_client.aclose()
 
     async def send_text(self, response: OutgoingResponse) -> dict:
         """Send a text response to an Instagram user."""

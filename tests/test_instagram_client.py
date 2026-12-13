@@ -53,3 +53,14 @@ async def test_send_text_requires_credentials():
 
     with pytest.raises(ValueError, match="Instagram access token"):
         await client.send_text(response)
+
+
+@pytest.mark.asyncio
+async def test_aclose_does_not_close_injected_http_client():
+    http_client = httpx.AsyncClient()
+    client = InstagramClient(Settings(), http_client=http_client)
+
+    await client.aclose()
+
+    assert not http_client.is_closed
+    await http_client.aclose()
