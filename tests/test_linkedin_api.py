@@ -45,3 +45,25 @@ def test_linkedin_personal_message_webhook_remains_disabled():
 
     assert response.status_code == 501
     assert "personal-message" in response.json()["detail"]
+
+
+def test_linkedin_authorize_closes_temporary_client(monkeypatch):
+    instances = []
+
+    class Client:
+        def __init__(self, settings):
+            self.closed = False
+            instances.append(self)
+
+        def authorization_url(self, state):
+            return "https://example.test/oauth"
+
+        async def aclose(self):
+            self.closed = True
+
+    monkeypatch.setattr("app.api.linkedin.LinkedInClient", Client)
+
+    response = TestClient(app).get("/integrations/linkedin/authorize?state=state-1")
+
+    assert response.status_code == 200
+    assert instances[0].closed

@@ -24,10 +24,13 @@ class LinkedInShareRequest(BaseModel):
 async def linkedin_authorize(state: str = Query(min_length=1, max_length=256)) -> dict[str, str]:
     """Return the approved LinkedIn OAuth authorization URL."""
 
+    client = LinkedInClient(get_settings())
     try:
-        url = LinkedInClient(get_settings()).authorization_url(state)
+        url = client.authorization_url(state)
     except ValueError as error:
         raise HTTPException(status_code=503, detail="LinkedIn OAuth is not configured") from error
+    finally:
+        await client.aclose()
     return {"authorization_url": url}
 
 
