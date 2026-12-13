@@ -42,7 +42,7 @@ class RegistryToolExecutor:
         """Return a success or error result suitable for the model."""
 
         if self.cost_tracker is not None:
-            self.cost_tracker.record(UsageRecord(tool_calls=1, external_api_calls=1))
+            self.cost_tracker.record(UsageRecord(tool_calls=1))
         started_at = time.perf_counter()
         try:
             validated_arguments = validate_tool_arguments(name, dict(arguments))
@@ -74,6 +74,9 @@ class RegistryToolExecutor:
                     else f"The tool {name} is not registered."
                 ),
             }
+
+        if self.cost_tracker is not None:
+            self.cost_tracker.record(UsageRecord(external_api_calls=1))
 
         for attempt in range(self.settings.tool_max_retries + 1):
             try:

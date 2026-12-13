@@ -10,12 +10,15 @@ from app.services.tool_executor import RegistryToolExecutor
 
 @pytest.mark.asyncio
 async def test_invalid_tool_arguments_are_returned_as_structured_error():
-    executor = RegistryToolExecutor()
+    tracker = CostTracker(TokenPricing(input_per_million=5, output_per_million=15))
+    executor = RegistryToolExecutor(cost_tracker=tracker)
 
     result = await executor.execute("github_project", {"action": "create_issue"})
 
     assert result["ok"] is False
     assert result["error_type"] == "invalid_arguments"
+    assert tracker.usage.tool_calls == 1
+    assert tracker.usage.external_api_calls == 0
 
 
 @pytest.mark.asyncio
