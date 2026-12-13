@@ -46,6 +46,31 @@ async def test_publish_requires_explicit_confirmation():
 
 
 @pytest.mark.asyncio
+async def test_exchange_code_builds_token_request():
+    captured = {}
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        captured["url"] = str(request.url)
+        captured["body"] = request.content.decode()
+        return httpx.Response(200, json={"access_token": "token-1"})
+
+    client = LinkedInClient(
+        Settings(
+            linkedin_client_id="client-1",
+            linkedin_client_secret=SecretStr("secret-1"),
+            linkedin_redirect_uri="http://localhost/callback",
+        ),
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+
+    result = await client.exchange_code("code-1")
+
+    assert result["access_token"] == "token-1"
+    assert captured["url"] == "https://www.linkedin.com/oauth/v2/accessToken"
+    assert "code=code-1" in captured["body"]
+
+
+@pytest.mark.asyncio
 async def test_publish_text_builds_linkedin_payload():
     captured = {}
 

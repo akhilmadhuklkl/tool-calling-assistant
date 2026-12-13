@@ -11,6 +11,7 @@ class LinkedInClient:
     """Handle approved LinkedIn member authorization and text sharing."""
 
     authorization_endpoint = "https://www.linkedin.com/oauth/v2/authorization"
+    token_endpoint = "https://www.linkedin.com/oauth/v2/accessToken"
     share_endpoint = "https://api.linkedin.com/v2/ugcPosts"
     scopes = ("openid", "profile", "email", "w_member_social")
 
@@ -88,3 +89,27 @@ class LinkedInClient:
         )
         result.raise_for_status()
         return result.json() if result.content else {"status": "published"}
+
+    async def exchange_code(self, code: str) -> dict:
+        """Exchange an approved OAuth authorization code for tokens."""
+
+        if not code.strip():
+            raise ValueError("LinkedIn authorization code is required")
+        if not self.settings.linkedin_client_id or self.settings.linkedin_client_secret is None:
+            raise ValueError("LinkedIn client credentials are required")
+        if not self.settings.linkedin_redirect_uri:
+            raise ValueError("LinkedIn redirect URI is required")
+
+        result = await self.http_client.post(
+            self.token_endpoint,
+            data={
+                "grant_type": "authorization_code",
+                "code": code,
+                "client_id": self.settings.linkedin_client_id,
+                "client_secret": self.settings.linkedin_client_secret.get_secret_value(),
+                "redirect_uri": self.settings.linkedin_redirect_uri,
+            },
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        result.raise_for_status()
+        return result.json()
