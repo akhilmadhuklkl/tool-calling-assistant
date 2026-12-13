@@ -73,7 +73,17 @@ async def test_gateway_rejects_empty_model_response():
     gateway = OpenAIModelGateway(settings=Settings(openai_api_key="test-key"))
     gateway.client = FakeClient(completion)
 
-    with pytest.raises(RuntimeError, match="empty response"):
+    with pytest.raises(ModelGatewayError, match="empty response"):
+        await gateway.generate_response(_message())
+
+
+@pytest.mark.asyncio
+async def test_gateway_rejects_response_without_choices():
+    completion = SimpleNamespace(choices=[], usage=None)
+    gateway = OpenAIModelGateway(settings=Settings(openai_api_key="test-key"))
+    gateway.client = FakeClient(completion)
+
+    with pytest.raises(ModelGatewayError, match="no response choices"):
         await gateway.generate_response(_message())
 
 

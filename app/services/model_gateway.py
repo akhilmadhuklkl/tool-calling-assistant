@@ -57,9 +57,11 @@ class OpenAIModelGateway:
             )
         except Exception as exc:
             raise ModelGatewayError("The model provider could not generate a response") from exc
+        if not completion.choices:
+            raise ModelGatewayError("The model provider returned no response choices")
         response_text = completion.choices[0].message.content
         if not response_text:
-            raise RuntimeError("The model returned an empty response")
+            raise ModelGatewayError("The model provider returned an empty response")
         if self.cost_tracker is not None and completion.usage is not None:
             self.cost_tracker.record(
                 UsageRecord(
