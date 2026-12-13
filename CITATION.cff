@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "Tool-Calling Assistant"
+message: "If you use this project, please cite it as follows."
+type: software
+authors:
+  - family-names: "akhilmadhuklkl"
+    given-names: "Project Author"
+repository-code: "https://github.com/akhilmadhuklkl/tool-calling-assistant"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-13"
+abstract: "A secure multi-channel AI assistant foundation with validated tool calling."

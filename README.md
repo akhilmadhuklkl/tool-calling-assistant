@@ -6,6 +6,8 @@ An AI assistant foundation for WhatsApp, Instagram, and officially supported Lin
 
 Released under the [MIT License](LICENSE).
 
+Citation metadata is available in [CITATION.cff](CITATION.cff).
+
 ## Current scope
 
 - WhatsApp Business Cloud API webhook boundary and text-message flow
