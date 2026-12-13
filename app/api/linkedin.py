@@ -6,8 +6,10 @@ from pydantic import BaseModel, Field
 
 from app.channels.linkedin_client import LinkedInClient
 from app.core.config import get_settings
+from app.core.logging_config import get_logger
 
 router = APIRouter(tags=["linkedin"])
+logger = get_logger(__name__)
 
 
 class LinkedInShareRequest(BaseModel):
@@ -44,6 +46,9 @@ async def linkedin_share(request: LinkedInShareRequest, http_request: Request) -
         raise HTTPException(status_code=503, detail="LinkedIn sharing is not configured") from error
     except httpx.HTTPError as error:
         raise HTTPException(status_code=503, detail="LinkedIn sharing is temporarily unavailable") from error
+    except Exception:  # noqa: BLE001 - API boundary hides internal details
+        logger.error("linkedin_sharing_failed")
+        raise HTTPException(status_code=503, detail="LinkedIn sharing is temporarily unavailable") from None
 
 
 @router.post("/webhooks/linkedin", status_code=501)

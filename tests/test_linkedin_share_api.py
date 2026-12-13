@@ -73,3 +73,19 @@ def test_linkedin_share_hides_provider_failure():
     assert response.status_code == 503
     assert response.json()["detail"] == "LinkedIn sharing is temporarily unavailable"
     assert "provider secret" not in response.text
+
+
+def test_linkedin_share_hides_unexpected_failure():
+    class Client:
+        async def publish_text(self, author_urn, text, confirmed):
+            raise RuntimeError("internal secret")
+
+    app.state.linkedin_client = Client()
+    response = TestClient(app).post(
+        "/integrations/linkedin/share",
+        json={"author_urn": "urn:li:person:1", "text": "Hello", "confirmed": True},
+    )
+    app.state.linkedin_client = None
+
+    assert response.status_code == 503
+    assert "internal secret" not in response.text
