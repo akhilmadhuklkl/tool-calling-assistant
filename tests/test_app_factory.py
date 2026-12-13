@@ -21,8 +21,10 @@ def test_app_factory_registers_all_public_route_groups():
 def test_app_factory_accepts_webhook_services():
     whatsapp_service = object()
     instagram_service = object()
+    linkedin_client = object()
 
-    application = create_app(whatsapp_service, instagram_service)
+    application = create_app(whatsapp_service, instagram_service, linkedin_client)
 
     assert application.state.whatsapp_service is whatsapp_service
     assert application.state.instagram_service is instagram_service
+    assert application.state.linkedin_client is linkedin_client
