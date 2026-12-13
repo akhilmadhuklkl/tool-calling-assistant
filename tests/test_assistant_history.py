@@ -93,3 +93,21 @@ def test_default_conversation_store_is_bounded():
     messages = asyncio.run(store.history_for("conversation-3"))
 
     assert [message.text for message in messages] == ["second", "third"]
+
+
+def test_assistant_closes_gateway_resources():
+    import asyncio
+
+    class ClosableGateway:
+        def __init__(self):
+            self.closed = False
+
+        async def aclose(self):
+            self.closed = True
+
+    gateway = ClosableGateway()
+    backend = AssistantBackend(gateway)
+
+    asyncio.run(backend.aclose())
+
+    assert gateway.closed

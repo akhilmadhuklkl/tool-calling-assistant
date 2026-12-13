@@ -109,3 +109,10 @@ class AssistantBackend:
         if self.conversation_history is not None:
             self.conversation_history.add_outgoing(response)
         return response
+
+    async def aclose(self) -> None:
+        """Close model resources when the configured gateway supports cleanup."""
+
+        close = getattr(self.model_gateway, "aclose", None)
+        if close is not None:
+            await close()
