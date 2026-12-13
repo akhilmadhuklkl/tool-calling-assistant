@@ -2,7 +2,7 @@
 
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.models.messages import Platform
 
@@ -23,4 +23,11 @@ class OutgoingResponse(BaseModel):
     response_type: ResponseType = ResponseType.TEXT
     reply_to_message_id: str | None = None
     metadata: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("conversation_id", "recipient_id", "text")
+    @classmethod
+    def reject_blank_values(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Value cannot be blank")
+        return value
 
