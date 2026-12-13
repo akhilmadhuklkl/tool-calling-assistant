@@ -104,6 +104,14 @@ Processor failures return HTTP 503 without exposing internal error details.
 ## LinkedIn event boundary
 
 ```text
+GET /integrations/linkedin/authorize?state=STATE
+```
+
+Returns the approved LinkedIn OAuth authorization URL when client ID and
+redirect URI are configured. Missing configuration returns HTTP 503. The
+caller must generate and validate the OAuth state value.
+
+```text
 POST /webhooks/linkedin
 ```
 

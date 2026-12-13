@@ -1,0 +1,28 @@
+from app.core.config import Settings
+from app.main import app
+from fastapi.testclient import TestClient
+
+
+def test_linkedin_authorize_requires_configuration(monkeypatch):
+    monkeypatch.setattr("app.api.linkedin.get_settings", lambda: Settings())
+
+    response = TestClient(app).get("/integrations/linkedin/authorize?state=state-1")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "LinkedIn OAuth is not configured"
+
+
+def test_linkedin_authorize_returns_oauth_url(monkeypatch):
+    monkeypatch.setattr(
+        "app.api.linkedin.get_settings",
+        lambda: Settings(
+            linkedin_client_id="client-1",
+            linkedin_redirect_uri="http://localhost/callback",
+        ),
+    )
+
+    response = TestClient(app).get("/integrations/linkedin/authorize?state=state-1")
+
+    assert response.status_code == 200
+    assert "client_id=client-1" in response.json()["authorization_url"]
+    assert "state=state-1" in response.json()["authorization_url"]
