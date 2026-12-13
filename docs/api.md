@@ -43,6 +43,16 @@ Example not-ready response:
 }
 ```
 
+## Integration status
+
+```text
+GET /integration-status
+```
+
+Reports which OpenAI, WhatsApp, Instagram, and LinkedIn configuration values
+are present. It returns names of missing settings, never their secret values,
+and is intended for local or protected operational checks.
+
 ## WhatsApp webhook verification
 
 ```text

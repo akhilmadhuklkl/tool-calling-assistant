@@ -16,6 +16,10 @@ def main() -> None:
     assert diagnostics.status_code == 200
     assert "python_version" in diagnostics.json()
 
+    integration_status = client.get("/integration-status")
+    assert integration_status.status_code == 200
+    assert integration_status.json()["openai"]["configured"] is False
+
     unsigned_webhook = client.post("/webhooks/whatsapp", content=b'{"entry":[]}')
     assert unsigned_webhook.status_code == 403
 
