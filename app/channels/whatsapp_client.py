@@ -60,4 +60,7 @@ class WhatsAppClient:
             json=payload,
         )
         result.raise_for_status()
-        return result.json()
+        response_payload = result.json()
+        if not isinstance(response_payload, dict):
+            raise ValueError("WhatsApp API response must be a JSON object")
+        return response_payload

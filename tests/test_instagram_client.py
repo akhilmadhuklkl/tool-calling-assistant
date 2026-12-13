@@ -72,3 +72,26 @@ async def test_context_manager_closes_owned_http_client():
         owned_client = client.http_client
 
     assert owned_client.is_closed
+
+
+@pytest.mark.asyncio
+async def test_send_text_rejects_non_object_api_response():
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=[])
+
+    client = InstagramClient(
+        Settings(
+            instagram_access_token=SecretStr("access-token"),
+            instagram_account_id="instagram-account-1",
+        ),
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    response = OutgoingResponse(
+        platform=Platform.INSTAGRAM,
+        conversation_id="instagram-account-1:user-1",
+        recipient_id="user-1",
+        text="Hello",
+    )
+
+    with pytest.raises(ValueError, match="JSON object"):
+        await client.send_text(response)

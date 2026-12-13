@@ -57,4 +57,7 @@ class InstagramClient:
             json=payload,
         )
         result.raise_for_status()
-        return result.json()
+        response_payload = result.json()
+        if not isinstance(response_payload, dict):
+            raise ValueError("Instagram API response must be a JSON object")
+        return response_payload
