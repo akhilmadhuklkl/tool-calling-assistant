@@ -78,6 +78,8 @@ When a WhatsApp processing service is attached to the FastAPI application, the
 verified JSON event is dispatched to it and processing counts are returned.
 Without a configured service, the endpoint returns `{"status":"received"}`.
 Malformed JSON returns HTTP 400 after signature validation.
+If the attached processor fails, the endpoint returns HTTP 503 with a generic
+temporary-unavailability message.
 
 ## Instagram webhook verification
 
@@ -97,6 +99,7 @@ The request requires the same `X-Hub-Signature-256` header format and is verifie
 Verified events are dispatched to an attached Instagram processing service when
 configured; otherwise the endpoint acknowledges receipt. Malformed JSON returns
 HTTP 400 after signature validation.
+Processor failures return HTTP 503 without exposing internal error details.
 
 ## LinkedIn event boundary
 
