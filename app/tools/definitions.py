@@ -1,5 +1,6 @@
 """Tool names, descriptions, and JSON schemas exposed to the AI model."""
 
+from copy import deepcopy
 from typing import Any
 
 ToolDefinition = dict[str, Any]
@@ -126,4 +127,4 @@ TOOL_DEFINITIONS: tuple[ToolDefinition, ...] = (
 def tool_definitions() -> list[ToolDefinition]:
     """Return a copy of the model-facing tool definitions."""
 
-    return [definition.copy() for definition in TOOL_DEFINITIONS]
+    return [deepcopy(definition) for definition in TOOL_DEFINITIONS]
