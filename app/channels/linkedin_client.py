@@ -40,6 +40,8 @@ class LinkedInClient:
     def authorization_url(self, state: str) -> str:
         """Build the OAuth URL for explicit member authorization."""
 
+        if not state or len(state) > 256:
+            raise ValueError("LinkedIn OAuth state must contain 1 to 256 characters")
         if not self.settings.linkedin_client_id or not self.settings.linkedin_redirect_uri:
             raise ValueError("LinkedIn client ID and redirect URI are required")
         query = urlencode(
