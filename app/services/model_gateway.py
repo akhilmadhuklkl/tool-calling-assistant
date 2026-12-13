@@ -25,7 +25,10 @@ class OpenAIModelGateway:
 
         self.system_prompt = system_prompt
         self.cost_tracker = cost_tracker
-        self.client = AsyncOpenAI(api_key=self.settings.openai_api_key.get_secret_value())
+        self.client = AsyncOpenAI(
+            api_key=self.settings.openai_api_key.get_secret_value(),
+            timeout=self.settings.model_http_timeout_seconds,
+        )
 
     async def generate_response(
         self,
