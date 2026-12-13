@@ -47,6 +47,8 @@ async def diagnostics() -> dict[str, object]:
         "channel_http_timeout_seconds": settings.channel_http_timeout_seconds,
         "model_http_timeout_seconds": settings.model_http_timeout_seconds,
         "model_max_retries": settings.model_max_retries,
+        "conversation_max_turns": settings.conversation_max_turns,
+        "conversation_max_chars": settings.conversation_max_chars,
     }
 
 

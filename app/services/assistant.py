@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from typing import Protocol
 
+from app.core.config import Settings, get_settings
 from app.core.logging_config import get_logger
 from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
@@ -61,9 +62,14 @@ class AssistantBackend:
         model_gateway: ModelGateway,
         conversation_store: ConversationStore | None = None,
         conversation_history: InMemoryConversationHistory | None = None,
+        settings: Settings | None = None,
     ) -> None:
         self.model_gateway = model_gateway
-        self.conversation_store = conversation_store or InMemoryConversationStore()
+        configured_settings = settings or get_settings()
+        self.conversation_store = conversation_store or InMemoryConversationStore(
+            max_turns=configured_settings.conversation_max_turns,
+            max_chars=configured_settings.conversation_max_chars,
+        )
         self.conversation_history = conversation_history
         self.logger = get_logger(__name__)
 

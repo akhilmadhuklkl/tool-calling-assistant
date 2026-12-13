@@ -27,6 +27,13 @@ def test_tool_result_limit_can_be_configured():
     assert settings.tool_max_result_chars == 500
 
 
+def test_conversation_limits_can_be_configured():
+    settings = Settings(conversation_max_turns=40, conversation_max_chars=80_000)
+
+    assert settings.conversation_max_turns == 40
+    assert settings.conversation_max_chars == 80_000
+
+
 @pytest.mark.parametrize("value", [0, -1, 60.1])
 def test_channel_http_timeout_must_be_positive_and_bounded(value):
     with pytest.raises(ValidationError):
