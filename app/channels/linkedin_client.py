@@ -31,6 +31,12 @@ class LinkedInClient:
         if self._owns_http_client:
             await self.http_client.aclose()
 
+    async def __aenter__(self) -> "LinkedInClient":
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback) -> None:
+        await self.aclose()
+
     def authorization_url(self, state: str) -> str:
         """Build the OAuth URL for explicit member authorization."""
 

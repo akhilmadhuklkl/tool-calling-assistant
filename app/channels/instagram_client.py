@@ -26,6 +26,12 @@ class InstagramClient:
         if self._owns_http_client:
             await self.http_client.aclose()
 
+    async def __aenter__(self) -> "InstagramClient":
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback) -> None:
+        await self.aclose()
+
     async def send_text(self, response: OutgoingResponse) -> dict:
         """Send a text response to an Instagram user."""
 
