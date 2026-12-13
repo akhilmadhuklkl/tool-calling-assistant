@@ -13,6 +13,7 @@ documentation.
 - [Testing](testing.md)
 - [Security controls](security.md)
 - [Observability](observability.md)
+- [Release readiness](release.md)
 
 ## Design and behavior
 
