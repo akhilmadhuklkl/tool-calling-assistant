@@ -67,3 +67,9 @@ This checks the local health, diagnostics, and unsigned-webhook rejection paths 
 ```
 
 This validates the environment template and detects unchanged placeholders in a local `.env` file without printing secret values.
+
+## Configure channel request timeouts
+
+Set `CHANNEL_HTTP_TIMEOUT_SECONDS` in `.env` to control how long WhatsApp,
+Instagram, and LinkedIn outbound requests may wait. The accepted range is
+greater than 0 and at most 60 seconds; the default is 10 seconds.
