@@ -109,7 +109,8 @@ GET /integrations/linkedin/authorize?state=STATE
 
 Returns the approved LinkedIn OAuth authorization URL when client ID and
 redirect URI are configured. Missing configuration returns HTTP 503. The
-caller must generate and validate the OAuth state value.
+caller must generate and validate the required 1–256 character OAuth state
+value.
 
 ```text
 POST /integrations/linkedin/share
