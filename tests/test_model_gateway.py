@@ -106,6 +106,21 @@ async def test_gateway_accepts_response_without_usage_metadata():
 
 
 @pytest.mark.asyncio
+async def test_gateway_rejects_oversized_response():
+    completion = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content="x" * 101))],
+        usage=None,
+    )
+    gateway = OpenAIModelGateway(
+        settings=Settings(openai_api_key="test-key", model_max_response_chars=100)
+    )
+    gateway.client = FakeClient(completion)
+
+    with pytest.raises(ModelGatewayError, match="oversized"):
+        await gateway.generate_response(_message())
+
+
+@pytest.mark.asyncio
 async def test_gateway_normalizes_provider_failures():
     class FailingCompletions:
         async def create(self, **kwargs):

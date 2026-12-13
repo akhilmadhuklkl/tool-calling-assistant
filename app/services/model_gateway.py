@@ -73,6 +73,8 @@ class OpenAIModelGateway:
         response_text = completion.choices[0].message.content
         if not response_text:
             raise ModelGatewayError("The model provider returned an empty response")
+        if len(response_text) > self.settings.model_max_response_chars:
+            raise ModelGatewayError("The model provider returned an oversized response")
         if self.cost_tracker is not None and completion.usage is not None:
             self.cost_tracker.record(
                 UsageRecord(

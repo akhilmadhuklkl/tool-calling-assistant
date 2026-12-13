@@ -21,6 +21,12 @@ def test_model_max_retries_can_be_configured():
     assert settings.model_max_retries == 4
 
 
+def test_model_response_limit_can_be_configured():
+    settings = Settings(model_max_response_chars=20_000)
+
+    assert settings.model_max_response_chars == 20_000
+
+
 def test_tool_result_limit_can_be_configured():
     settings = Settings(tool_max_result_chars=500)
 

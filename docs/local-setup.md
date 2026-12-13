@@ -81,6 +81,9 @@ default is 30 seconds.
 Set `MODEL_MAX_RETRIES` to control SDK retries for transient model-provider
 failures. It accepts 0–5 retries and defaults to 2.
 
+Set `MODEL_MAX_RESPONSE_CHARS` to limit generated response length. It accepts
+100–100,000 characters and defaults to 10,000.
+
 Set `TOOL_MAX_RESULT_CHARS` to limit the serialized size of a tool result before
 it is returned to the model loop. It accepts 100–1,000,000 characters and
 defaults to 20,000.

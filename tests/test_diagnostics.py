@@ -15,6 +15,7 @@ def test_diagnostics_excludes_secrets(monkeypatch):
             channel_http_timeout_seconds=4.5,
             model_http_timeout_seconds=45,
             model_max_retries=4,
+            model_max_response_chars=20_000,
             tool_max_result_chars=30_000,
             conversation_max_turns=40,
             conversation_max_chars=80_000,
@@ -30,6 +31,7 @@ def test_diagnostics_excludes_secrets(monkeypatch):
     assert payload["channel_http_timeout_seconds"] == 4.5
     assert payload["model_http_timeout_seconds"] == 45
     assert payload["model_max_retries"] == 4
+    assert payload["model_max_response_chars"] == 20_000
     assert payload["tool_max_result_chars"] == 30_000
     assert payload["conversation_max_turns"] == 40
     assert payload["conversation_max_chars"] == 80_000

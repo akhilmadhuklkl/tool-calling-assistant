@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     channel_http_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
     model_http_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
     model_max_retries: int = Field(default=2, ge=0, le=5)
+    model_max_response_chars: int = Field(default=10_000, ge=100, le=100_000)
     conversation_max_turns: int = Field(default=20, ge=1, le=100)
     conversation_max_chars: int = Field(default=40_000, ge=1_000, le=1_000_000)
 
