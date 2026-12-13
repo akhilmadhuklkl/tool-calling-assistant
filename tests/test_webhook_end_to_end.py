@@ -160,6 +160,23 @@ def test_signed_instagram_webhook_rejects_malformed_json(monkeypatch):
     assert response.status_code == 400
 
 
+def test_signed_whatsapp_webhook_rejects_non_object_json(monkeypatch):
+    secret = "local-meta-secret"
+    monkeypatch.setattr(
+        "app.api.whatsapp.get_settings",
+        lambda: Settings(meta_app_secret=SecretStr(secret)),
+    )
+    payload = b"[]"
+
+    response = client.post(
+        "/webhooks/whatsapp",
+        content=payload,
+        headers={"X-Hub-Signature-256": signature(payload, secret)},
+    )
+
+    assert response.status_code == 400
+
+
 def test_signed_whatsapp_webhook_rejects_oversized_payload(monkeypatch):
     secret = "local-meta-secret"
     monkeypatch.setattr(

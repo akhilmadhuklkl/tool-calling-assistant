@@ -56,6 +56,9 @@ async def receive_instagram_webhook(request: Request) -> dict[str, object]:
     except json.JSONDecodeError as error:
         raise HTTPException(status_code=400, detail="Webhook payload must be valid JSON") from error
 
+    if not isinstance(event, dict):
+        raise HTTPException(status_code=400, detail="Webhook payload must be a JSON object")
+
     service = getattr(request.app.state, "instagram_service", None)
     if service is None:
         return {"status": "received"}
