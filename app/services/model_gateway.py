@@ -10,6 +10,10 @@ from app.core.prompts import ASSISTANT_SYSTEM_PROMPT
 from app.models.messages import IncomingMessage
 
 
+class ModelGatewayError(RuntimeError):
+    """Raised when the configured model provider cannot generate a response."""
+
+
 class OpenAIModelGateway:
     """Generate assistant responses using the OpenAI Chat Completions API."""
 
@@ -46,10 +50,13 @@ class OpenAIModelGateway:
             model_messages.append({"role": role, "content": previous.text})
         model_messages.append({"role": "user", "content": message.text})
 
-        completion = await self.client.chat.completions.create(
-            model=self.settings.openai_model,
-            messages=model_messages,
-        )
+        try:
+            completion = await self.client.chat.completions.create(
+                model=self.settings.openai_model,
+                messages=model_messages,
+            )
+        except Exception as exc:
+            raise ModelGatewayError("The model provider could not generate a response") from exc
         response_text = completion.choices[0].message.content
         if not response_text:
             raise RuntimeError("The model returned an empty response")

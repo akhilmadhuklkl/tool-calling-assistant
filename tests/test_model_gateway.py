@@ -5,7 +5,7 @@ import pytest
 from app.core.config import Settings
 from app.core.cost_tracking import CostTracker, TokenPricing
 from app.models.messages import IncomingMessage, Platform
-from app.services.model_gateway import OpenAIModelGateway
+from app.services.model_gateway import ModelGatewayError, OpenAIModelGateway
 from pydantic import SecretStr
 
 
@@ -75,6 +75,21 @@ async def test_gateway_rejects_empty_model_response():
 
     with pytest.raises(RuntimeError, match="empty response"):
         await gateway.generate_response(_message())
+
+
+@pytest.mark.asyncio
+async def test_gateway_normalizes_provider_failures():
+    class FailingCompletions:
+        async def create(self, **kwargs):
+            raise TimeoutError("provider timeout")
+
+    gateway = OpenAIModelGateway(settings=Settings(openai_api_key="test-key"))
+    gateway.client = SimpleNamespace(chat=SimpleNamespace(completions=FailingCompletions()))
+
+    with pytest.raises(ModelGatewayError, match="could not generate") as error:
+        await gateway.generate_response(_message())
+
+    assert isinstance(error.value.__cause__, TimeoutError)
 
 
 def test_gateway_requires_api_key():
