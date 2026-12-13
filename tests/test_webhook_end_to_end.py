@@ -83,6 +83,32 @@ def test_instagram_signed_webhook_round_trip(monkeypatch):
     assert response.json() == {"status": "received"}
 
 
+def test_instagram_signed_webhook_can_dispatch_to_service(monkeypatch):
+    secret = "local-meta-secret"
+    monkeypatch.setattr(
+        "app.api.instagram.get_settings",
+        lambda: Settings(meta_app_secret=SecretStr(secret)),
+    )
+
+    class Service:
+        async def process(self, event):
+            assert event["entry"][0]["id"] == "instagram-account-1"
+            return {"received": 1, "processed": 1}
+
+    app.state.instagram_service = Service()
+    payload = load_fixture("instagram_text_message.json")
+
+    response = client.post(
+        "/webhooks/instagram",
+        content=payload,
+        headers={"X-Hub-Signature-256": signature(payload, secret)},
+    )
+
+    app.state.instagram_service = None
+    assert response.status_code == 200
+    assert response.json() == {"status": "processed", "received": 1, "processed": 1}
+
+
 def test_webhook_rejects_tampered_payload(monkeypatch):
     secret = "local-meta-secret"
     monkeypatch.setattr(
