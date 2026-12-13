@@ -100,6 +100,24 @@ async def test_exchange_code_raises_for_provider_failure():
 
 
 @pytest.mark.asyncio
+async def test_exchange_code_rejects_response_without_access_token():
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"token_type": "Bearer"})
+
+    client = LinkedInClient(
+        Settings(
+            linkedin_client_id="client-1",
+            linkedin_client_secret=SecretStr("secret-1"),
+            linkedin_redirect_uri="http://localhost/callback",
+        ),
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+
+    with pytest.raises(ValueError, match="access token"):
+        await client.exchange_code("code-1")
+
+
+@pytest.mark.asyncio
 async def test_publish_text_builds_linkedin_payload():
     captured = {}
 

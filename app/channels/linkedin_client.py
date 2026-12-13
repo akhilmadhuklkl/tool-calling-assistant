@@ -112,4 +112,7 @@ class LinkedInClient:
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
         result.raise_for_status()
-        return result.json()
+        token_response = result.json()
+        if not isinstance(token_response, dict) or not str(token_response.get("access_token", "")).strip():
+            raise ValueError("LinkedIn token response did not contain an access token")
+        return token_response
