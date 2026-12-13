@@ -12,7 +12,6 @@ Citation metadata is available in [CITATION.cff](CITATION.cff).
 
 The CI workflow is described in [docs/ci.md](docs/ci.md).
 
-The remaining production roadmap is tracked in [docs/remaining-tasks.md](docs/remaining-tasks.md).
 
 ## Current scope
 
