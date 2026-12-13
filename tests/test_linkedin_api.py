@@ -38,3 +38,10 @@ def test_linkedin_authorize_requires_state():
     response = TestClient(app).get("/integrations/linkedin/authorize")
 
     assert response.status_code == 422
+
+
+def test_linkedin_personal_message_webhook_remains_disabled():
+    response = TestClient(app).post("/webhooks/linkedin", content=b"{}")
+
+    assert response.status_code == 501
+    assert "personal-message" in response.json()["detail"]
