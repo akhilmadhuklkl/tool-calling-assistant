@@ -62,6 +62,7 @@ async def test_connection_failure_is_returned_as_api_error():
 
     assert result["ok"] is False
     assert result["error_type"] == "api_error"
+    assert "service unavailable" not in result["message"]
 
 
 @pytest.mark.asyncio
@@ -128,4 +129,4 @@ async def test_malformed_handler_result_is_returned_as_tool_error():
 
     assert result["ok"] is False
     assert result["error_type"] == "tool_error"
-    assert "must return a mapping" in result["message"]
+    assert "must return a mapping" not in result["message"]

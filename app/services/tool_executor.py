@@ -107,15 +107,16 @@ class RegistryToolExecutor:
                     tool=name,
                     attempt=attempt + 1,
                     duration_ms=round((time.perf_counter() - started_at) * 1000, 2),
+                    error=str(error),
                 )
                 if attempt < self.settings.tool_max_retries:
                     continue
                 return {
                     "ok": False,
                     "error_type": "api_error",
-                    "message": f"The tool {name} could not reach its external service: {error}",
+                    "message": f"The tool {name} could not reach its external service.",
                 }
-            except Exception as error:  # noqa: BLE001 - boundary converts tool failures
+            except Exception:  # noqa: BLE001 - boundary converts tool failures
                 logger.exception(
                     "tool_failed",
                     tool=name,
@@ -124,7 +125,7 @@ class RegistryToolExecutor:
                 return {
                     "ok": False,
                     "error_type": "tool_error",
-                    "message": f"The tool {name} failed: {error}",
+                    "message": f"The tool {name} failed while processing the request.",
                 }
         else:  # pragma: no cover - loop always returns or breaks
             raise RuntimeError(f"Tool {name} did not produce a result")
