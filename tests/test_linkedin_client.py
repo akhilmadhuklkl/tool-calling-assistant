@@ -139,6 +139,20 @@ async def test_publish_text_builds_linkedin_payload():
 
 
 @pytest.mark.asyncio
+async def test_publish_text_rejects_non_object_api_response():
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(201, json=[])
+
+    client = LinkedInClient(
+        Settings(linkedin_access_token=SecretStr("access-token")),
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+
+    with pytest.raises(ValueError, match="JSON object"):
+        await client.publish_text("urn:li:person:1", "Approved post", confirmed=True)
+
+
+@pytest.mark.asyncio
 async def test_aclose_does_not_close_injected_http_client():
     http_client = httpx.AsyncClient()
     client = LinkedInClient(Settings(), http_client=http_client)

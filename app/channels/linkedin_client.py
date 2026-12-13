@@ -88,7 +88,12 @@ class LinkedInClient:
             json=payload,
         )
         result.raise_for_status()
-        return result.json() if result.content else {"status": "published"}
+        if not result.content:
+            return {"status": "published"}
+        response_payload = result.json()
+        if not isinstance(response_payload, dict):
+            raise ValueError("LinkedIn API response must be a JSON object")
+        return response_payload
 
     async def exchange_code(self, code: str) -> dict:
         """Exchange an approved OAuth authorization code for tokens."""
