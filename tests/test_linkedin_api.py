@@ -26,3 +26,9 @@ def test_linkedin_authorize_returns_oauth_url(monkeypatch):
     assert response.status_code == 200
     assert "client_id=client-1" in response.json()["authorization_url"]
     assert "state=state-1" in response.json()["authorization_url"]
+
+
+def test_linkedin_authorize_rejects_oversized_state():
+    response = TestClient(app).get(f"/integrations/linkedin/authorize?state={'x' * 257}")
+
+    assert response.status_code == 422
