@@ -28,6 +28,7 @@ class OpenAIModelGateway:
         self.client = AsyncOpenAI(
             api_key=self.settings.openai_api_key.get_secret_value(),
             timeout=self.settings.model_http_timeout_seconds,
+            max_retries=self.settings.model_max_retries,
         )
 
     async def generate_response(

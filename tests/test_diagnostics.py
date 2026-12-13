@@ -14,6 +14,7 @@ def test_diagnostics_excludes_secrets(monkeypatch):
             app_environment="test",
             channel_http_timeout_seconds=4.5,
             model_http_timeout_seconds=45,
+            model_max_retries=4,
         ),
     )
 
@@ -25,5 +26,6 @@ def test_diagnostics_excludes_secrets(monkeypatch):
     assert payload["max_agent_steps"] == 5
     assert payload["channel_http_timeout_seconds"] == 4.5
     assert payload["model_http_timeout_seconds"] == 45
+    assert payload["model_max_retries"] == 4
     assert "openai_api_key" not in payload
     assert "should-not-appear" not in response.text

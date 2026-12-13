@@ -15,6 +15,12 @@ def test_model_http_timeout_can_be_configured():
     assert settings.model_http_timeout_seconds == 45
 
 
+def test_model_max_retries_can_be_configured():
+    settings = Settings(model_max_retries=4)
+
+    assert settings.model_max_retries == 4
+
+
 @pytest.mark.parametrize("value", [0, -1, 60.1])
 def test_channel_http_timeout_must_be_positive_and_bounded(value):
     with pytest.raises(ValidationError):
@@ -25,3 +31,9 @@ def test_channel_http_timeout_must_be_positive_and_bounded(value):
 def test_model_http_timeout_must_be_positive_and_bounded(value):
     with pytest.raises(ValidationError):
         Settings(model_http_timeout_seconds=value)
+
+
+@pytest.mark.parametrize("value", [-1, 5.1, 6])
+def test_model_max_retries_must_be_bounded(value):
+    with pytest.raises(ValidationError):
+        Settings(model_max_retries=value)

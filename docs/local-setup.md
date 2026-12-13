@@ -77,3 +77,6 @@ greater than 0 and at most 60 seconds; the default is 10 seconds.
 Set `MODEL_HTTP_TIMEOUT_SECONDS` to control how long model-provider requests
 may wait. The accepted range is greater than 0 and at most 120 seconds; the
 default is 30 seconds.
+
+Set `MODEL_MAX_RETRIES` to control SDK retries for transient model-provider
+failures. It accepts 0–5 retries and defaults to 2.
