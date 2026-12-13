@@ -130,3 +130,16 @@ async def test_malformed_handler_result_is_returned_as_tool_error():
     assert result["ok"] is False
     assert result["error_type"] == "tool_error"
     assert "must return a mapping" not in result["message"]
+
+
+@pytest.mark.asyncio
+async def test_non_serializable_handler_result_is_returned_as_tool_error():
+    async def malformed_handler(arguments):
+        return {"matches": object()}
+
+    executor = RegistryToolExecutor({"document_search": malformed_handler})
+
+    result = await executor.execute("document_search", {"query": "architecture"})
+
+    assert result["ok"] is False
+    assert result["error_type"] == "tool_error"

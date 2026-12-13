@@ -1,6 +1,7 @@
 """Validated tool execution and structured tool errors."""
 
 import asyncio
+import json
 import time
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
@@ -82,6 +83,7 @@ class RegistryToolExecutor:
                 )
                 if not isinstance(result, Mapping):
                     raise TypeError("Tool handlers must return a mapping")
+                json.dumps(result)
                 logger.info(
                     "tool_succeeded",
                     tool=name,
