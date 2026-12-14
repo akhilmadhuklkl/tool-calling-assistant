@@ -38,8 +38,10 @@ CI requires at least 85% total application coverage.
 
 ## API smoke test
 
-The in-process smoke test checks health, diagnostics, and unsigned-webhook
-rejection without external credentials:
+The in-process smoke test checks health, readiness, diagnostics, safe
+integration status, unsigned-webhook rejection for WhatsApp and Instagram,
+unsupported LinkedIn webhooks, and LinkedIn validation, consent, and missing-
+configuration responses without external credentials:
 
 ```powershell
 ./scripts/run_smoke_test.ps1
