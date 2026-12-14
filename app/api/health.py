@@ -9,6 +9,15 @@ from app.core.config import get_settings
 router = APIRouter(tags=["health"])
 
 
+def _present(value) -> bool:
+    """Return whether a plain or secret setting contains non-whitespace text."""
+
+    if value is None:
+        return False
+    secret_value = value.get_secret_value() if hasattr(value, "get_secret_value") else value
+    return bool(str(secret_value).strip())
+
+
 @router.get("/health")
 async def health_check() -> dict[str, str]:
     """Return basic process availability."""
@@ -22,7 +31,7 @@ async def readiness_check(response: Response) -> dict[str, object]:
 
     settings = get_settings()
     missing = []
-    if settings.openai_api_key is None:
+    if not _present(settings.openai_api_key):
         missing.append("OPENAI_API_KEY")
 
     if missing:
@@ -65,29 +74,29 @@ async def integration_status() -> dict[str, object]:
         return {"configured": not missing, "missing": missing}
 
     return {
-        "openai": status({"OPENAI_API_KEY": settings.openai_api_key is not None}),
+        "openai": status({"OPENAI_API_KEY": _present(settings.openai_api_key)}),
         "whatsapp": status(
             {
-                "META_APP_SECRET": settings.meta_app_secret is not None,
-                "WHATSAPP_ACCESS_TOKEN": settings.whatsapp_access_token is not None,
-                "WHATSAPP_PHONE_NUMBER_ID": bool(settings.whatsapp_phone_number_id),
-                "WHATSAPP_VERIFY_TOKEN": settings.whatsapp_verify_token is not None,
+                "META_APP_SECRET": _present(settings.meta_app_secret),
+                "WHATSAPP_ACCESS_TOKEN": _present(settings.whatsapp_access_token),
+                "WHATSAPP_PHONE_NUMBER_ID": _present(settings.whatsapp_phone_number_id),
+                "WHATSAPP_VERIFY_TOKEN": _present(settings.whatsapp_verify_token),
             }
         ),
         "instagram": status(
             {
-                "META_APP_SECRET": settings.meta_app_secret is not None,
-                "INSTAGRAM_ACCESS_TOKEN": settings.instagram_access_token is not None,
-                "INSTAGRAM_ACCOUNT_ID": bool(settings.instagram_account_id),
-                "INSTAGRAM_VERIFY_TOKEN": settings.instagram_verify_token is not None,
+                "META_APP_SECRET": _present(settings.meta_app_secret),
+                "INSTAGRAM_ACCESS_TOKEN": _present(settings.instagram_access_token),
+                "INSTAGRAM_ACCOUNT_ID": _present(settings.instagram_account_id),
+                "INSTAGRAM_VERIFY_TOKEN": _present(settings.instagram_verify_token),
             }
         ),
         "linkedin": status(
             {
-                "LINKEDIN_CLIENT_ID": bool(settings.linkedin_client_id),
-                "LINKEDIN_CLIENT_SECRET": settings.linkedin_client_secret is not None,
-                "LINKEDIN_REDIRECT_URI": bool(settings.linkedin_redirect_uri),
-                "LINKEDIN_ACCESS_TOKEN": settings.linkedin_access_token is not None,
+                "LINKEDIN_CLIENT_ID": _present(settings.linkedin_client_id),
+                "LINKEDIN_CLIENT_SECRET": _present(settings.linkedin_client_secret),
+                "LINKEDIN_REDIRECT_URI": _present(settings.linkedin_redirect_uri),
+                "LINKEDIN_ACCESS_TOKEN": _present(settings.linkedin_access_token),
             }
         ),
     }

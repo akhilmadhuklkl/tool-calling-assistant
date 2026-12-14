@@ -34,3 +34,22 @@ def test_integration_status_reports_configured_openai_and_linkedin(monkeypatch):
 
     assert body["openai"] == {"configured": True, "missing": []}
     assert body["linkedin"] == {"configured": True, "missing": []}
+
+
+def test_integration_status_rejects_blank_credentials(monkeypatch):
+    monkeypatch.setattr(
+        "app.api.health.get_settings",
+        lambda: Settings(
+            openai_api_key=SecretStr("   "),
+            linkedin_client_id="   ",
+            linkedin_client_secret=SecretStr("   "),
+            linkedin_redirect_uri="   ",
+            linkedin_access_token=SecretStr("   "),
+        ),
+    )
+
+    body = TestClient(app).get("/integration-status").json()
+
+    assert body["openai"] == {"configured": False, "missing": ["OPENAI_API_KEY"]}
+    assert body["linkedin"]["configured"] is False
+    assert "LINKEDIN_CLIENT_ID" in body["linkedin"]["missing"]

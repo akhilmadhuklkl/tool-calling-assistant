@@ -27,3 +27,15 @@ def test_readiness_is_ready_with_openai_key(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {"status": "ready", "missing": []}
+
+
+def test_readiness_rejects_blank_openai_key(monkeypatch):
+    monkeypatch.setattr(
+        "app.api.health.get_settings",
+        lambda: Settings(openai_api_key=SecretStr("   ")),
+    )
+
+    response = client.get("/ready")
+
+    assert response.status_code == 503
+    assert response.json()["missing"] == ["OPENAI_API_KEY"]
