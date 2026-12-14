@@ -19,6 +19,11 @@ try {
         exit $LASTEXITCODE
     }
 
+    & $python -m pip check
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+
     git diff --check
     if ($LASTEXITCODE -ne 0) {
         exit $LASTEXITCODE
