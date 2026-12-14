@@ -107,15 +107,15 @@ Processor failures return HTTP 503 without exposing internal error details.
 GET /integrations/linkedin/authorize?state=STATE
 ```
 
-Returns the approved LinkedIn OAuth authorization URL when client ID and
-redirect URI are configured. Missing configuration returns HTTP 503. The
-caller must generate and validate the required 1–256 character OAuth state
-value.
+Returns the approved LinkedIn OAuth authorization URL when non-blank client ID
+and redirect URI values are configured. Missing configuration returns HTTP 503.
+The caller must generate and validate the required 1–256 character,
+non-blank OAuth state value.
 
 After the provider redirects back with an approved code, the LinkedIn client
 can exchange it through the official token endpoint using the configured client
-ID, client secret, and redirect URI. Tokens must remain in protected secret
-storage and are never returned by diagnostics.
+ID, client secret, and redirect URI, all of which must be non-blank. Tokens
+must remain in protected secret storage and are never returned by diagnostics.
 The exchange also validates that the provider returns a non-empty
 `access_token` before the response is accepted. OAuth state and authorization
 codes must be non-blank; authorization codes may be no longer than 2,048
