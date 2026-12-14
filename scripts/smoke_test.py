@@ -16,6 +16,13 @@ def main() -> None:
     assert diagnostics.status_code == 200
     assert "python_version" in diagnostics.json()
 
+    readiness = client.get("/ready")
+    assert readiness.status_code == 503
+    assert readiness.json() == {
+        "status": "not_ready",
+        "missing": ["OPENAI_API_KEY"],
+    }
+
     integration_status = client.get("/integration-status")
     assert integration_status.status_code == 200
     status = integration_status.json()
