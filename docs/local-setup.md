@@ -42,7 +42,12 @@ This runs Ruff lint checks followed by the complete pytest suite.
 .\scripts\run_verify.ps1
 ```
 
-This runs environment-template validation, Git whitespace validation, Ruff, and the complete pytest suite in one command.
+This runs environment-template validation, the security scan, dependency
+consistency checks, Git whitespace validation, Ruff, the complete pytest suite,
+the API smoke test, and a wheel build in one command.
+
+The standalone security-scan command remains available when you only need the
+credential-pattern check.
 
 ## Run the security scan
 
