@@ -31,6 +31,8 @@ class LinkedInShareRequest(BaseModel):
 async def linkedin_authorize(state: str = Query(min_length=1, max_length=256)) -> dict[str, str]:
     """Return the approved LinkedIn OAuth authorization URL."""
 
+    if not state.strip():
+        raise HTTPException(status_code=422, detail="State cannot be blank")
     client = LinkedInClient(get_settings())
     try:
         url = client.authorization_url(state)
