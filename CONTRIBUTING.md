@@ -23,9 +23,11 @@ To validate the distributable package, run:
 The build script uses the installed development dependencies and does not
 download a separate isolated build environment.
 
-This validates the environment template, checks formatting, runs Ruff, and
-executes the test suite. Do not include real credentials, personal data, or
-generated coverage artifacts in a pull request.
+This validates the environment template, runs the security scan, checks
+formatting, runs Ruff, and executes the test suite. The CI-equivalent API smoke
+test can be run separately with `./scripts/run_smoke_test.ps1`. Do not include
+real credentials, personal data, or generated coverage artifacts in a pull
+request.
 
 ## Changes and reviews
 
