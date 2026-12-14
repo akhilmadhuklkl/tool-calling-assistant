@@ -14,6 +14,11 @@ try {
         exit $LASTEXITCODE
     }
 
+    & $PSScriptRoot\run_security_scan.ps1
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+
     git diff --check
     if ($LASTEXITCODE -ne 0) {
         exit $LASTEXITCODE
