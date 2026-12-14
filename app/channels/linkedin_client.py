@@ -112,9 +112,14 @@ class LinkedInClient:
 
         if not code.strip() or len(code) > 2048:
             raise ValueError("LinkedIn authorization code is required")
-        if not self.settings.linkedin_client_id or self.settings.linkedin_client_secret is None:
+        if (
+            not self.settings.linkedin_client_id
+            or not self.settings.linkedin_client_id.strip()
+            or self.settings.linkedin_client_secret is None
+            or not self.settings.linkedin_client_secret.get_secret_value().strip()
+        ):
             raise ValueError("LinkedIn client credentials are required")
-        if not self.settings.linkedin_redirect_uri:
+        if not self.settings.linkedin_redirect_uri or not self.settings.linkedin_redirect_uri.strip():
             raise ValueError("LinkedIn redirect URI is required")
 
         result = await self.http_client.post(
