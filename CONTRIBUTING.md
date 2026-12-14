@@ -14,7 +14,8 @@ Run the complete local verification command:
 ./scripts/run_verify.ps1
 ```
 
-To validate the distributable package, run:
+The verification command also builds the distributable package. To run only
+that package check, use:
 
 ```powershell
 ./scripts/build_package.ps1
@@ -24,10 +25,9 @@ The build script uses the installed development dependencies and does not
 download a separate isolated build environment.
 
 This validates the environment template, runs the security scan, checks
-formatting, runs Ruff, and executes the test suite. The CI-equivalent API smoke
-test can be run separately with `./scripts/run_smoke_test.ps1`. Do not include
-real credentials, personal data, or generated coverage artifacts in a pull
-request.
+formatting, runs Ruff, executes the test suite, runs the API smoke test, and
+builds the wheel. Do not include real credentials, personal data, or generated
+coverage artifacts in a pull request.
 
 ## Changes and reviews
 
