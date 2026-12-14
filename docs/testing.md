@@ -9,7 +9,8 @@ Run the project verification wrapper before committing:
 ```
 
 It validates the environment template, runs the repository security scan,
-checks formatting, runs Ruff, and executes the complete test suite.
+checks installed dependency consistency, checks formatting, runs Ruff, executes
+the complete test suite, runs the API smoke test, and builds the wheel.
 
 ## Focused test commands
 
