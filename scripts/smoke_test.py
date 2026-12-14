@@ -8,6 +8,19 @@ from app.main import app
 def main() -> None:
     client = TestClient(app)
 
+    paths = set(client.get("/openapi.json").json()["paths"])
+    assert {
+        "/health",
+        "/ready",
+        "/diagnostics",
+        "/integration-status",
+        "/webhooks/whatsapp",
+        "/webhooks/instagram",
+        "/webhooks/linkedin",
+        "/integrations/linkedin/authorize",
+        "/integrations/linkedin/share",
+    }.issubset(paths)
+
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
