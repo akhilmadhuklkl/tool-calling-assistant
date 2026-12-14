@@ -37,7 +37,7 @@ class WhatsAppClient:
 
         access_token = self.settings.whatsapp_access_token
         phone_number_id = self.settings.whatsapp_phone_number_id
-        if access_token is None or not phone_number_id:
+        if access_token is None or not access_token.get_secret_value().strip() or not phone_number_id.strip():
             raise ValueError("WhatsApp access token and phone number ID are required")
 
         url = (

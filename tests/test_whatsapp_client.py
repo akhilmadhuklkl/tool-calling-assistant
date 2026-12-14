@@ -54,6 +54,10 @@ async def test_send_text_requires_credentials():
     with pytest.raises(ValueError, match="WhatsApp access token"):
         await client.send_text(response)
 
+    blank_client = WhatsAppClient(Settings(whatsapp_access_token=SecretStr("   "), whatsapp_phone_number_id="phone-1"))
+    with pytest.raises(ValueError, match="WhatsApp access token"):
+        await blank_client.send_text(response)
+
 
 @pytest.mark.asyncio
 async def test_aclose_does_not_close_injected_http_client():

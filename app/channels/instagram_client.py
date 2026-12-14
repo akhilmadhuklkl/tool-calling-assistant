@@ -37,7 +37,7 @@ class InstagramClient:
 
         access_token = self.settings.instagram_access_token
         account_id = self.settings.instagram_account_id
-        if access_token is None or not account_id:
+        if access_token is None or not access_token.get_secret_value().strip() or not account_id.strip():
             raise ValueError("Instagram access token and account ID are required")
 
         url = (
