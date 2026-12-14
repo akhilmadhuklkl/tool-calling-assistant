@@ -40,6 +40,11 @@ try {
         exit $LASTEXITCODE
     }
 
+    & $PSScriptRoot\build_package.ps1
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+
     Write-Host "Verification passed."
 }
 finally {
