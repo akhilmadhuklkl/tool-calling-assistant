@@ -129,7 +129,9 @@ Secrets and access tokens must never be written to logs.
 `app.main.create_app()` registers the API routers and accepts optional WhatsApp
 and Instagram processing services. This keeps external service wiring explicit
 and testable while the default module-level `app` remains available for local
-development.
+development. The application lifespan closes configured channel services during
+shutdown, and safely closes a shared service only once when it is registered in
+more than one channel slot.
 
 ## Security boundaries
 
