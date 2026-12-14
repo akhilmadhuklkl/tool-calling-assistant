@@ -34,6 +34,12 @@ try {
         exit $LASTEXITCODE
     }
 
+    $env:PYTHONPATH = $projectRoot
+    & $python scripts\smoke_test.py
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+
     Write-Host "Verification passed."
 }
 finally {
