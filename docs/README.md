@@ -15,6 +15,7 @@ documentation.
 - [Observability](observability.md)
 - [Release readiness](release.md)
 - [Release notes: 0.1.0](release-notes-0.1.0.md)
+- [Deployment plan](deployment-plan.md)
 
 ## Design and behavior
 
