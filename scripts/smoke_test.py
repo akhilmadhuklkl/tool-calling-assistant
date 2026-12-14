@@ -43,6 +43,9 @@ def main() -> None:
     linkedin_authorize = client.get("/integrations/linkedin/authorize?state=smoke-state")
     assert linkedin_authorize.status_code == 503
 
+    blank_state = client.get("/integrations/linkedin/authorize?state=%20")
+    assert blank_state.status_code == 422
+
     linkedin_share = client.post(
         "/integrations/linkedin/share",
         json={
@@ -52,6 +55,16 @@ def main() -> None:
         },
     )
     assert linkedin_share.status_code == 503
+
+    unconfirmed_share = client.post(
+        "/integrations/linkedin/share",
+        json={
+            "author_urn": "urn:li:person:smoke",
+            "text": "Smoke test",
+            "confirmed": False,
+        },
+    )
+    assert unconfirmed_share.status_code == 400
 
     print("API smoke test passed.")
 
