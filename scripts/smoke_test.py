@@ -40,6 +40,19 @@ def main() -> None:
     unsupported_linkedin_webhook = client.post("/webhooks/linkedin", content=b"{}")
     assert unsupported_linkedin_webhook.status_code == 501
 
+    linkedin_authorize = client.get("/integrations/linkedin/authorize?state=smoke-state")
+    assert linkedin_authorize.status_code == 503
+
+    linkedin_share = client.post(
+        "/integrations/linkedin/share",
+        json={
+            "author_urn": "urn:li:person:smoke",
+            "text": "Smoke test",
+            "confirmed": True,
+        },
+    )
+    assert linkedin_share.status_code == 503
+
     print("API smoke test passed.")
 
 
