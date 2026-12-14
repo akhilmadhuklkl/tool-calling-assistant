@@ -12,6 +12,7 @@ rejected before message processing.
 - Repeated event identifiers are rejected through deduplication.
 - Per-sender rate limits protect the assistant from bursts of requests.
 - Tool arguments are validated with Pydantic before execution.
+- Normalized message identifiers are bounded to 512 characters.
 - Agent execution is bounded by a maximum step count and tool timeout.
 
 ## Secrets
