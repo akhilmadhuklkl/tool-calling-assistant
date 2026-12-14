@@ -8,8 +8,8 @@ Run the project verification wrapper before committing:
 ./scripts/run_verify.ps1
 ```
 
-It validates the environment template, checks formatting, runs Ruff, and
-executes the complete test suite.
+It validates the environment template, runs the repository security scan,
+checks formatting, runs Ruff, and executes the complete test suite.
 
 ## Focused test commands
 
