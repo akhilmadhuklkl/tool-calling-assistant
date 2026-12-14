@@ -24,6 +24,9 @@ accuracy, argument validity, steps per task, latency, and cost per task.
 - `GET /health` confirms the process is responding.
 - `GET /ready` reports whether the application is ready to accept work.
 - `GET /diagnostics` returns safe runtime metadata without secrets.
+- `GET /integration-status` reports which configured integrations have the
+  required non-blank credentials without returning secret values.
 
 The API smoke test checks the health and diagnostics boundaries locally and in
-CI.
+CI. Readiness and integration status treat empty or whitespace-only credentials
+as missing, matching the validation performed by the channel clients.
