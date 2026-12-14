@@ -46,6 +46,14 @@ async def test_publish_requires_explicit_confirmation():
 
 
 @pytest.mark.asyncio
+async def test_publish_rejects_blank_access_token():
+    client = LinkedInClient(Settings(linkedin_access_token=SecretStr("   ")))
+
+    with pytest.raises(ValueError, match="access token"):
+        await client.publish_text("urn:li:person:1", "Approved post", confirmed=True)
+
+
+@pytest.mark.asyncio
 async def test_publish_rejects_blank_author_or_text():
     client = LinkedInClient(
         Settings(linkedin_access_token=SecretStr("access-token"))

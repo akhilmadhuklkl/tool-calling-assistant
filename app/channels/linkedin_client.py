@@ -62,7 +62,7 @@ class LinkedInClient:
         """Publish a text post only after explicit user confirmation."""
 
         access_token = self.settings.linkedin_access_token
-        if access_token is None:
+        if access_token is None or not access_token.get_secret_value().strip():
             raise ValueError("LinkedIn access token is required")
         if not confirmed:
             raise PermissionError("Explicit confirmation is required before publishing")
