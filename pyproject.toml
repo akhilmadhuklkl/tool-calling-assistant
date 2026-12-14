@@ -43,6 +43,9 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.setuptools.packages.find]
 include = ["app*"]
 
+[tool.setuptools.package-data]
+app = ["ui/*.html", "ui/*.css", "ui/*.js"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

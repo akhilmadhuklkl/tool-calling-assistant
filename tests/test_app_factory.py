@@ -11,6 +11,14 @@ def test_app_factory_registers_health_routes():
     assert response.json() == {"status": "ok"}
 
 
+def test_app_factory_serves_mission_control_ui():
+    response = TestClient(create_app()).get("/ui/")
+
+    assert response.status_code == 200
+    assert "AI MISSION CONTROL" in response.text
+    assert "/ui/app.js" in response.text
+
+
 def test_app_factory_registers_all_public_route_groups():
     paths = set(create_app().openapi()["paths"])
 

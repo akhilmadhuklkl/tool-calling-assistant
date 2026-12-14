@@ -1,8 +1,10 @@
 """FastAPI application entry point."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.api import health_router, instagram_router, linkedin_router, whatsapp_router
 
@@ -39,6 +41,11 @@ def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=No
     application.include_router(instagram_router)
     application.include_router(linkedin_router)
     application.include_router(health_router)
+    application.mount(
+        "/ui",
+        StaticFiles(directory=Path(__file__).parent / "ui", html=True),
+        name="ui",
+    )
     return application
 
 
