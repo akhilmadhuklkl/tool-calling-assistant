@@ -32,3 +32,39 @@ def test_app_factory_accepts_webhook_services():
     assert application.state.whatsapp_service is whatsapp_service
     assert application.state.instagram_service is instagram_service
     assert application.state.linkedin_client is linkedin_client
+
+
+def test_app_factory_closes_async_services_on_shutdown():
+    class Service:
+        def __init__(self):
+            self.closed = 0
+
+        async def aclose(self):
+            self.closed += 1
+
+    whatsapp_service = Service()
+    instagram_service = Service()
+    linkedin_client = Service()
+
+    with TestClient(create_app(whatsapp_service, instagram_service, linkedin_client)):
+        pass
+
+    assert whatsapp_service.closed == 1
+    assert instagram_service.closed == 1
+    assert linkedin_client.closed == 1
+
+
+def test_app_factory_closes_shared_service_only_once():
+    class Service:
+        def __init__(self):
+            self.closed = 0
+
+        async def aclose(self):
+            self.closed += 1
+
+    service = Service()
+
+    with TestClient(create_app(service, service, service)):
+        pass
+
+    assert service.closed == 1
