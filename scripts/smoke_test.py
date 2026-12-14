@@ -39,6 +39,7 @@ def main() -> None:
 
     unsupported_linkedin_webhook = client.post("/webhooks/linkedin", content=b"{}")
     assert unsupported_linkedin_webhook.status_code == 501
+    assert "not enabled" in unsupported_linkedin_webhook.json()["detail"]
 
     linkedin_authorize = client.get("/integrations/linkedin/authorize?state=smoke-state")
     assert linkedin_authorize.status_code == 503
@@ -65,6 +66,7 @@ def main() -> None:
         },
     )
     assert unconfirmed_share.status_code == 400
+    assert unconfirmed_share.json()["detail"] == "Explicit confirmation is required"
 
     print("API smoke test passed.")
 
