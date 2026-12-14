@@ -14,6 +14,7 @@ def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=No
     async def lifespan(application: FastAPI):
         yield
         closed = set()
+        first_error = None
         for service in (
             application.state.whatsapp_service,
             application.state.instagram_service,
@@ -21,8 +22,14 @@ def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=No
         ):
             close = getattr(service, "aclose", None)
             if close is not None and id(service) not in closed:
-                await close()
                 closed.add(id(service))
+                try:
+                    await close()
+                except Exception as error:  # noqa: BLE001 - continue closing other services
+                    if first_error is None:
+                        first_error = error
+        if first_error is not None:
+            raise first_error
 
     application = FastAPI(title="Multi-Channel AI Assistant", lifespan=lifespan)
     application.state.whatsapp_service = whatsapp_service

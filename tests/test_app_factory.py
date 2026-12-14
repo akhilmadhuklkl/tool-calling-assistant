@@ -68,3 +68,29 @@ def test_app_factory_closes_shared_service_only_once():
         pass
 
     assert service.closed == 1
+
+
+def test_app_factory_closes_remaining_services_after_shutdown_error():
+    class Service:
+        def __init__(self, should_fail=False):
+            self.closed = 0
+            self.should_fail = should_fail
+
+        async def aclose(self):
+            self.closed += 1
+            if self.should_fail:
+                raise RuntimeError("close failed")
+
+    failing_service = Service(should_fail=True)
+    healthy_service = Service()
+
+    try:
+        with TestClient(create_app(failing_service, healthy_service, None)):
+            pass
+    except RuntimeError as error:
+        assert str(error) == "close failed"
+    else:
+        raise AssertionError("shutdown error was not raised")
+
+    assert failing_service.closed == 1
+    assert healthy_service.closed == 1
