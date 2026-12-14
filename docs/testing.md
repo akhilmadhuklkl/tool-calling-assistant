@@ -47,6 +47,6 @@ configuration responses without external credentials:
 ./scripts/run_smoke_test.ps1
 ```
 
-The verification wrapper runs this smoke test automatically, and CI also
-executes it in every matrix job. Use `run_smoke_test.ps1` directly when you
-only need the fast API-boundary check.
+The verification wrapper runs this smoke test and builds the wheel
+automatically, and CI also executes both checks in every matrix job. Use
+`run_smoke_test.ps1` directly when you only need the fast API-boundary check.
