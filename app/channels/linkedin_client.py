@@ -64,7 +64,7 @@ class LinkedInClient:
             raise ValueError("LinkedIn access token is required")
         if not confirmed:
             raise PermissionError("Explicit confirmation is required before publishing")
-        if not author_urn.strip() or not text.strip():
+        if not author_urn.strip() or len(author_urn) > 512 or not text.strip():
             raise ValueError("LinkedIn author URN and post text are required")
 
         payload = {

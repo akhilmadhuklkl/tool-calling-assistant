@@ -41,6 +41,15 @@ def test_linkedin_share_rejects_oversized_content():
     assert response.status_code == 422
 
 
+def test_linkedin_share_rejects_oversized_author_urn():
+    response = TestClient(app).post(
+        "/integrations/linkedin/share",
+        json={"author_urn": "x" * 513, "text": "Hello", "confirmed": True},
+    )
+
+    assert response.status_code == 422
+
+
 def test_linkedin_share_rejects_blank_content():
     response = TestClient(app).post(
         "/integrations/linkedin/share",

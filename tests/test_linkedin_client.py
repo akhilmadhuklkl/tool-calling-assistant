@@ -55,6 +55,8 @@ async def test_publish_rejects_blank_author_or_text():
         await client.publish_text(" ", "Approved post", confirmed=True)
     with pytest.raises(ValueError, match="author URN and post text"):
         await client.publish_text("urn:li:person:1", " ", confirmed=True)
+    with pytest.raises(ValueError, match="author URN and post text"):
+        await client.publish_text("x" * 513, "Approved post", confirmed=True)
 
 
 @pytest.mark.asyncio

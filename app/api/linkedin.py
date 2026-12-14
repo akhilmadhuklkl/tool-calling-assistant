@@ -15,7 +15,7 @@ logger = get_logger(__name__)
 class LinkedInShareRequest(BaseModel):
     """Explicitly confirmed LinkedIn text-share request."""
 
-    author_urn: str = Field(min_length=1)
+    author_urn: str = Field(min_length=1, max_length=512)
     text: str = Field(min_length=1, max_length=10_000)
     confirmed: bool = False
 
