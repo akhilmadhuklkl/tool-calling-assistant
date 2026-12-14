@@ -117,7 +117,8 @@ can exchange it through the official token endpoint using the configured client
 ID, client secret, and redirect URI. Tokens must remain in protected secret
 storage and are never returned by diagnostics.
 The exchange also validates that the provider returns a non-empty
-`access_token` before the response is accepted.
+`access_token` before the response is accepted. Authorization codes must be
+non-blank and no longer than 2,048 characters.
 
 Platform response clients similarly require successful API responses to be JSON
 objects before returning them to application code.
