@@ -24,13 +24,13 @@ class IncomingMessage(BaseModel):
     """Platform-independent representation of an incoming user message."""
 
     platform: Platform
-    external_message_id: str = Field(min_length=1)
-    conversation_id: str = Field(min_length=1)
-    sender_id: str = Field(min_length=1)
+    external_message_id: str = Field(min_length=1, max_length=512)
+    conversation_id: str = Field(min_length=1, max_length=512)
+    sender_id: str = Field(min_length=1, max_length=512)
     text: str = Field(min_length=1, max_length=10_000)
     message_type: MessageType = MessageType.TEXT
     received_at: datetime
-    raw_event_id: str | None = None
+    raw_event_id: str | None = Field(default=None, max_length=512)
 
     @field_validator("external_message_id", "conversation_id", "sender_id", "raw_event_id")
     @classmethod

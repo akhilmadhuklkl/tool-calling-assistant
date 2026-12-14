@@ -32,3 +32,15 @@ def test_incoming_message_rejects_blank_raw_event_id():
             received_at=datetime.now(UTC),
             raw_event_id=" ",
         )
+
+
+def test_incoming_message_rejects_oversized_identifiers():
+    with pytest.raises(ValidationError):
+        IncomingMessage(
+            platform=Platform.WHATSAPP,
+            external_message_id="x" * 513,
+            conversation_id="conversation-1",
+            sender_id="sender-1",
+            text="Hello",
+            received_at=datetime.now(UTC),
+        )

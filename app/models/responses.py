@@ -17,8 +17,8 @@ class OutgoingResponse(BaseModel):
     """Platform-independent response produced by the assistant."""
 
     platform: Platform
-    conversation_id: str = Field(min_length=1)
-    recipient_id: str = Field(min_length=1)
+    conversation_id: str = Field(min_length=1, max_length=512)
+    recipient_id: str = Field(min_length=1, max_length=512)
     text: str = Field(min_length=1, max_length=10_000)
     response_type: ResponseType = ResponseType.TEXT
     reply_to_message_id: str | None = None

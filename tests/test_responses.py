@@ -16,3 +16,13 @@ def test_outgoing_response_rejects_blank_text_fields(field):
 
     with pytest.raises(ValidationError):
         OutgoingResponse(**values)
+
+
+def test_outgoing_response_rejects_oversized_recipient_id():
+    with pytest.raises(ValidationError):
+        OutgoingResponse(
+            platform=Platform.WHATSAPP,
+            conversation_id="conversation-1",
+            recipient_id="x" * 513,
+            text="Hello",
+        )
