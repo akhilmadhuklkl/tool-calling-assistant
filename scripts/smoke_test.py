@@ -18,7 +18,11 @@ def main() -> None:
 
     integration_status = client.get("/integration-status")
     assert integration_status.status_code == 200
-    assert integration_status.json()["openai"]["configured"] is False
+    status = integration_status.json()
+    assert set(status) == {"openai", "whatsapp", "instagram", "linkedin"}
+    assert all(set(details) == {"configured", "missing"} for details in status.values())
+    assert all(isinstance(details["missing"], list) for details in status.values())
+    assert "access-token" not in integration_status.text
 
     unsigned_webhook = client.post("/webhooks/whatsapp", content=b'{"entry":[]}')
     assert unsigned_webhook.status_code == 403
