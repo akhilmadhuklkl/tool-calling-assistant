@@ -35,6 +35,20 @@ def test_authorization_url_rejects_invalid_state(state):
         client.authorization_url(state)
 
 
+@pytest.mark.parametrize(
+    "settings",
+    [
+        Settings(linkedin_client_id="   ", linkedin_redirect_uri="http://localhost/callback"),
+        Settings(linkedin_client_id="client-1", linkedin_redirect_uri="   "),
+    ],
+)
+def test_authorization_url_rejects_blank_oauth_configuration(settings):
+    client = LinkedInClient(settings)
+
+    with pytest.raises(ValueError, match="client ID and redirect URI"):
+        client.authorization_url("state-123")
+
+
 @pytest.mark.asyncio
 async def test_publish_requires_explicit_confirmation():
     client = LinkedInClient(
