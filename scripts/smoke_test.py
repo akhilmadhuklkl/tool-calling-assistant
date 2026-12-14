@@ -34,6 +34,12 @@ def main() -> None:
     unsigned_webhook = client.post("/webhooks/whatsapp", content=b'{"entry":[]}')
     assert unsigned_webhook.status_code == 403
 
+    unsigned_instagram_webhook = client.post("/webhooks/instagram", content=b'{"entry":[]}')
+    assert unsigned_instagram_webhook.status_code == 403
+
+    unsupported_linkedin_webhook = client.post("/webhooks/linkedin", content=b"{}")
+    assert unsupported_linkedin_webhook.status_code == 501
+
     print("API smoke test passed.")
 
 
