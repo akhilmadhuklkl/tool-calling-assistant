@@ -90,6 +90,8 @@ async def test_exchange_code_requires_code_and_credentials():
 
     with pytest.raises(ValueError, match="authorization code"):
         await client.exchange_code(" ")
+    with pytest.raises(ValueError, match="authorization code"):
+        await client.exchange_code("x" * 2049)
 
     with pytest.raises(ValueError, match="client credentials"):
         await client.exchange_code("code-1")

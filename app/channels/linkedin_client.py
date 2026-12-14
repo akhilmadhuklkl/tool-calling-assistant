@@ -98,7 +98,7 @@ class LinkedInClient:
     async def exchange_code(self, code: str) -> dict:
         """Exchange an approved OAuth authorization code for tokens."""
 
-        if not code.strip():
+        if not code.strip() or len(code) > 2048:
             raise ValueError("LinkedIn authorization code is required")
         if not self.settings.linkedin_client_id or self.settings.linkedin_client_secret is None:
             raise ValueError("LinkedIn client credentials are required")
