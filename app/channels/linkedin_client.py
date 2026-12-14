@@ -10,6 +10,8 @@ from app.core.config import Settings, get_settings
 class LinkedInClient:
     """Handle approved LinkedIn member authorization and text sharing."""
 
+    max_post_text_chars = 10_000
+
     authorization_endpoint = "https://www.linkedin.com/oauth/v2/authorization"
     token_endpoint = "https://www.linkedin.com/oauth/v2/accessToken"
     share_endpoint = "https://api.linkedin.com/v2/ugcPosts"
@@ -64,7 +66,12 @@ class LinkedInClient:
             raise ValueError("LinkedIn access token is required")
         if not confirmed:
             raise PermissionError("Explicit confirmation is required before publishing")
-        if not author_urn.strip() or len(author_urn) > 512 or not text.strip():
+        if (
+            not author_urn.strip()
+            or len(author_urn) > 512
+            or not text.strip()
+            or len(text) > self.max_post_text_chars
+        ):
             raise ValueError("LinkedIn author URN and post text are required")
 
         payload = {
