@@ -22,7 +22,7 @@ def test_authorization_url_contains_required_oauth_parameters():
     assert "w_member_social" in url
 
 
-@pytest.mark.parametrize("state", ["", "x" * 257])
+@pytest.mark.parametrize("state", ["", "   ", "x" * 257])
 def test_authorization_url_rejects_invalid_state(state):
     client = LinkedInClient(
         Settings(
