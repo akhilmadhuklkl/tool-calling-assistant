@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+import httpx
 from openai import AsyncOpenAI
 
 from app.core.config import Settings, get_settings
@@ -31,6 +32,53 @@ class ModelDecision:
     @property
     def needs_tool(self) -> bool:
         return self.tool_call is not None
+
+
+class GeminiToolSelector:
+    """Use Gemini function calling to select the next assistant action."""
+
+    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+    def __init__(self, settings: Settings | None = None, system_prompt: str = ASSISTANT_SYSTEM_PROMPT) -> None:
+        self.settings = settings or get_settings()
+        if self.settings.gemini_api_key is None or not self.settings.gemini_api_key.get_secret_value().strip():
+            raise ValueError("GEMINI_API_KEY is required for tool selection")
+        self.system_prompt = system_prompt
+        self.http_client = httpx.AsyncClient(timeout=self.settings.model_http_timeout_seconds)
+
+    async def aclose(self) -> None:
+        await self.http_client.aclose()
+
+    async def select(self, message: IncomingMessage, history: list[dict[str, Any]] | None = None) -> ModelDecision:
+        contents = list(history or [])
+        contents.append({"role": "user", "parts": [{"text": message.text}]})
+        declarations = []
+        for definition in tool_definitions():
+            function = definition["function"]
+            declarations.append({"name": function["name"], "description": function["description"], "parameters": function["parameters"]})
+        payload = {
+            "systemInstruction": {"parts": [{"text": self.system_prompt}]},
+            "contents": contents,
+            "tools": [{"functionDeclarations": declarations}],
+            "toolConfig": {"functionCallingConfig": {"mode": "AUTO"}},
+        }
+        try:
+            response = await self.http_client.post(
+                self.endpoint.format(model=self.settings.gemini_model),
+                params={"key": self.settings.gemini_api_key.get_secret_value()},
+                json=payload,
+            )
+            response.raise_for_status()
+            candidate = response.json()["candidates"][0]["content"]["parts"][0]
+        except Exception as exc:
+            raise RuntimeError("The model provider could not select a tool") from exc
+        if "functionCall" in candidate:
+            call = candidate["functionCall"]
+            return ModelDecision(tool_call=ToolCallRequest(name=call["name"], arguments=call.get("args", {}), call_id=call["name"]))
+        text = candidate.get("text")
+        if not text:
+            raise RuntimeError("The model returned neither a response nor a tool call")
+        return ModelDecision(text=text)
 
 
 class OpenAIToolSelector:
