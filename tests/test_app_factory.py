@@ -19,6 +19,14 @@ def test_app_factory_serves_mission_control_ui():
     assert "/ui/app.js" in response.text
 
 
+def test_mission_control_escapes_chat_text_before_rendering():
+    response = TestClient(create_app()).get("/ui/app.js")
+
+    assert response.status_code == 200
+    assert "escapeHtml" in response.text
+    assert "${escapeHtml(item.text)}" in response.text
+
+
 def test_app_factory_registers_all_public_route_groups():
     paths = set(create_app().openapi()["paths"])
 

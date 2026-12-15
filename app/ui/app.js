@@ -1,6 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const safe = (value, fallback = "—") => value ?? fallback;
 const messages = [];
+const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+}[character]));
 
 async function getJson(path) {
   const response = await fetch(path);
@@ -28,7 +31,7 @@ function renderChannels(status) {
 function renderMessages() {
   const target = $("messages");
   if (!messages.length) return;
-  target.innerHTML = messages.map((item) => `<div class="message ${item.role}"><span>${item.role === "user" ? "YOU" : "ASSISTANT"}</span><p>${item.text}</p></div>`).join("");
+  target.innerHTML = messages.map((item) => `<div class="message ${item.role}"><span>${item.role === "user" ? "YOU" : "ASSISTANT"}</span><p>${escapeHtml(item.text)}</p></div>`).join("");
   target.scrollTop = target.scrollHeight;
 }
 
