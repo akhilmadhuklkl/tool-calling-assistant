@@ -32,7 +32,7 @@
 
     <section class="workspace">
       <article class="panel channel-panel"><div class="panel-heading"><span>CHANNEL CONSTELLATION</span><button id="refresh-button">REFRESH ↻</button></div><div id="channels" class="channel-list"></div></article>
-      <article class="panel conversation-panel"><div class="panel-heading"><span>CONVERSATION DECK</span><span class="muted">STANDBY</span></div><div class="empty-state"><div class="empty-icon">✦</div><h2>Awaiting your first signal</h2><p>The command deck is connected. Chat orchestration will appear here when the conversation endpoint is enabled.</p><button id="diagnostics-button" class="primary-button">INSPECT SYSTEM</button></div></article>
+      <article class="panel conversation-panel"><div class="panel-heading"><span>CONVERSATION DECK</span><span id="chat-state" class="muted">STANDBY</span></div><div id="messages" class="messages"><div class="empty-state"><div class="empty-icon">✦</div><h2>Awaiting your first signal</h2><p>Send a message into the assistant core and watch the response return here.</p></div></div><form id="chat-form" class="composer"><input id="chat-input" maxlength="10000" placeholder="Ask the assistant anything..." autocomplete="off"><button class="primary-button" type="submit">SEND ↗</button></form><button id="diagnostics-button" class="text-button">INSPECT SYSTEM ↗</button></article>
     </section>
 
     <footer><span>LOCAL / 127.0.0.1</span><span id="updated-at">Last sync —</span><span>FASTAPI CORE · UI LAYER 01</span></footer>

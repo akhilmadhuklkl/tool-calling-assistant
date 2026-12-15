@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const safe = (value, fallback = "—") => value ?? fallback;
+const messages = [];
 
 async function getJson(path) {
   const response = await fetch(path);
@@ -22,6 +23,30 @@ function renderChannels(status) {
     return `<div class="channel-row"><div><div class="channel-name">${label}</div><div class="channel-meta">${missing}</div></div><div class="channel-state ${item.configured ? "online" : ""}">${item.configured ? "READY" : "STANDBY"}</div></div>`;
   }).join("");
   $("channel-value").textContent = `${entries.filter((name) => status[name]?.configured).length}/${entries.length}`;
+}
+
+function renderMessages() {
+  const target = $("messages");
+  if (!messages.length) return;
+  target.innerHTML = messages.map((item) => `<div class="message ${item.role}"><span>${item.role === "user" ? "YOU" : "ASSISTANT"}</span><p>${item.text}</p></div>`).join("");
+  target.scrollTop = target.scrollHeight;
+}
+
+async function sendMessage(text) {
+  messages.push({ role: "user", text });
+  renderMessages();
+  $("chat-state").textContent = "TRANSMITTING";
+  try {
+    const response = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.detail || `Chat returned ${response.status}`);
+    messages.push({ role: "assistant", text: body.text });
+    $("chat-state").textContent = "CONNECTED";
+  } catch (error) {
+    messages.push({ role: "assistant", text: `The assistant core is unavailable: ${error.message}` });
+    $("chat-state").textContent = "STANDBY";
+  }
+  renderMessages();
 }
 
 async function refresh() {
@@ -47,4 +72,12 @@ async function refresh() {
 
 $("refresh-button").addEventListener("click", refresh);
 $("diagnostics-button").addEventListener("click", () => window.open("/docs", "_blank"));
+$("chat-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = $("chat-input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  sendMessage(text);
+});
 refresh();
