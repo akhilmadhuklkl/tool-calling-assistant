@@ -3,7 +3,13 @@ const safe = (value, fallback = "—") => value ?? fallback;
 
 async function getJson(path) {
   const response = await fetch(path);
-  if (!response.ok) throw new Error(`${path} returned ${response.status}`);
+  const body = await response.json();
+  if (!response.ok) throw Object.assign(new Error(`${path} returned ${response.status}`), { body, status: response.status });
+  return body;
+}
+
+async function getReadiness() {
+  const response = await fetch("/ready");
   return response.json();
 }
 
@@ -21,7 +27,7 @@ function renderChannels(status) {
 async function refresh() {
   try {
     const [health, ready, diagnostics, integrations] = await Promise.all([
-      getJson("/health"), getJson("/ready"), getJson("/diagnostics"), getJson("/integration-status")
+      getJson("/health"), getReadiness(), getJson("/diagnostics"), getJson("/integration-status")
     ]);
     $("system-status").textContent = "SYSTEM ONLINE";
     $("health-value").textContent = safe(health.status).toUpperCase();
