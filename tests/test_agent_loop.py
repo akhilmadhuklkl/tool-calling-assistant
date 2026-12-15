@@ -34,6 +34,23 @@ class SuccessfulExecutor:
         return {"matches": ["project result"]}
 
 
+class TwoStepSelector:
+    def __init__(self):
+        self.calls = 0
+
+    async def select(self, message, history=None):
+        self.calls += 1
+        if self.calls < 3:
+            return ModelDecision(
+                tool_call=ToolCallRequest(
+                    name="document_search",
+                    arguments={"query": "project"},
+                    call_id=f"call-{self.calls}",
+                )
+            )
+        return ModelDecision(text="Done")
+
+
 @pytest.mark.asyncio
 async def test_agent_loop_stops_at_five_steps():
     loop = AgentLoop(
@@ -44,6 +61,18 @@ async def test_agent_loop_stops_at_five_steps():
 
     with pytest.raises(MaxAgentStepsExceeded, match="maximum of 5 steps"):
         await loop.run(MESSAGE)
+
+
+@pytest.mark.asyncio
+async def test_agent_loop_tracks_tools_in_execution_order():
+    loop = AgentLoop(
+        selector=TwoStepSelector(),
+        executor=SuccessfulExecutor(),
+        settings=Settings(max_agent_steps=5),
+    )
+
+    assert await loop.run(MESSAGE) == "Done"
+    assert loop.last_tool_calls == ["document_search", "document_search"]
 
 
 def test_max_agent_steps_cannot_exceed_five():
