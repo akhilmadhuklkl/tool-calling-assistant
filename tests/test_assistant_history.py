@@ -7,6 +7,7 @@ from app.models.messages import IncomingMessage, Platform
 from app.services.assistant import AssistantBackend, InMemoryConversationStore
 from app.services.conversation_history import InMemoryConversationHistory
 from app.services.model_gateway import ModelGatewayError
+from app.services.tool_selection import ModelDecision, ToolCallRequest
 
 
 class RecordingGateway:
@@ -21,6 +22,26 @@ class RecordingGateway:
 class FailingGateway:
     async def generate_response(self, message, history=()):
         raise ModelGatewayError("provider unavailable")
+
+
+class OneToolSelector:
+    def __init__(self):
+        self.used = False
+
+    async def select(self, message, history=None):
+        if not self.used:
+            self.used = True
+            return ModelDecision(
+                tool_call=ToolCallRequest(
+                    name="document_search", arguments={"query": "Gemini"}, call_id="call-1"
+                )
+            )
+        return ModelDecision(text="Tool result summarized")
+
+
+class NoopToolExecutor:
+    async def execute(self, name, arguments):
+        return {"ok": True}
 
 
 def store_message(text: str) -> IncomingMessage:
@@ -71,6 +92,17 @@ def test_assistant_returns_safe_fallback_when_model_provider_fails():
     response = asyncio.run(backend.handle_message(message))
 
     assert "temporarily unable" in response.text
+
+
+def test_assistant_exposes_tool_activity_metadata():
+    backend = AssistantBackend(
+        RecordingGateway(), selector=OneToolSelector(), executor=NoopToolExecutor()
+    )
+
+    response = asyncio.run(backend.handle_message(store_message("Search docs")))
+
+    assert response.text == "Tool result summarized"
+    assert response.metadata == {"tools_called": "document_search"}
 
 
 def test_default_conversation_store_rejects_invalid_limits():
