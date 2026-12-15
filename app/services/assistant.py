@@ -7,6 +7,7 @@ from app.core.config import Settings, get_settings
 from app.core.logging_config import get_logger
 from app.models.messages import IncomingMessage
 from app.models.responses import OutgoingResponse
+from app.services.agent_loop import AgentLoop, ToolExecutor, ToolSelector
 from app.services.conversation_history import InMemoryConversationHistory
 from app.services.model_gateway import ModelGatewayError
 
@@ -63,6 +64,8 @@ class AssistantBackend:
         conversation_store: ConversationStore | None = None,
         conversation_history: InMemoryConversationHistory | None = None,
         settings: Settings | None = None,
+        selector: ToolSelector | None = None,
+        executor: ToolExecutor | None = None,
     ) -> None:
         self.model_gateway = model_gateway
         configured_settings = settings or get_settings()
@@ -72,6 +75,7 @@ class AssistantBackend:
         )
         self.conversation_history = conversation_history
         self.logger = get_logger(__name__)
+        self.agent_loop = AgentLoop(selector, executor, configured_settings) if selector and executor else None
 
     async def handle_message(self, message: IncomingMessage) -> OutgoingResponse:
         """Process one normalized message and build a normalized response."""
@@ -82,7 +86,10 @@ class AssistantBackend:
             else await self.conversation_store.history_for(message.conversation_id)
         )
         try:
-            response_text = await self.model_gateway.generate_response(message, history)
+            if self.agent_loop is not None:
+                response_text = await self.agent_loop.run(message)
+            else:
+                response_text = await self.model_gateway.generate_response(message, history)
         except ModelGatewayError:
             self.logger.warning(
                 "model_provider_failure",
@@ -116,6 +123,9 @@ class AssistantBackend:
         close = getattr(self.model_gateway, "aclose", None)
         if close is not None:
             await close()
+        selector_close = getattr(self.agent_loop.selector, "aclose", None) if self.agent_loop else None
+        if selector_close is not None and selector_close is not close:
+            await selector_close()
 
     async def __aenter__(self) -> "AssistantBackend":
         return self

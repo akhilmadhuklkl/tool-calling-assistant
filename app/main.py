@@ -10,6 +10,8 @@ from app.api import chat_router, health_router, instagram_router, linkedin_route
 from app.core.config import get_settings
 from app.services.assistant import AssistantBackend
 from app.services.model_gateway import GeminiModelGateway
+from app.services.tool_executor import RegistryToolExecutor
+from app.services.tool_selection import GeminiToolSelector
 
 
 def build_default_assistant():
@@ -17,7 +19,12 @@ def build_default_assistant():
 
     try:
         settings = get_settings()
-        return AssistantBackend(GeminiModelGateway(settings), settings=settings)
+        return AssistantBackend(
+            GeminiModelGateway(settings),
+            settings=settings,
+            selector=GeminiToolSelector(settings),
+            executor=RegistryToolExecutor(settings=settings),
+        )
     except ValueError:
         return None
 
