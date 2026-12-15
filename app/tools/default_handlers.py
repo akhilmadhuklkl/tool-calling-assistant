@@ -2,10 +2,12 @@
 
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 
 def build_default_handlers(project_root: Path | None = None) -> dict[str, Any]:
     root = project_root or Path(__file__).resolve().parents[2]
+    tasks: dict[str, dict[str, Any]] = {}
 
     async def document_search(arguments: dict[str, Any]) -> dict[str, Any]:
         query = arguments["query"].strip().lower()
@@ -19,7 +21,26 @@ def build_default_handlers(project_root: Path | None = None) -> dict[str, Any]:
                 matches.append({"document": str(path.relative_to(root)), "excerpt": _excerpt(text, query)})
         return {"query": arguments["query"], "matches": matches[: arguments.get("max_results", 5)]}
 
-    return {"document_search": document_search}
+    async def task_management(arguments: dict[str, Any]) -> dict[str, Any]:
+        action = arguments["action"]
+        if action == "create":
+            task_id = f"task-{uuid4().hex[:8]}"
+            tasks[task_id] = {
+                "id": task_id,
+                "title": arguments["title"],
+                "due_date": arguments.get("due_date"),
+                "completed": False,
+            }
+            return {"task": tasks[task_id]}
+        if action == "list":
+            return {"tasks": list(tasks.values())}
+        task_id = arguments.get("task_id")
+        if task_id not in tasks:
+            return {"ok": False, "message": "Task not found."}
+        tasks[task_id]["completed"] = True
+        return {"task": tasks[task_id]}
+
+    return {"document_search": document_search, "task_management": task_management}
 
 
 def _excerpt(text: str, query: str, radius: int = 180) -> str:
