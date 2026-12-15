@@ -8,6 +8,7 @@ async def test_document_search_returns_matching_project_document():
 
     assert result["matches"]
     assert result["matches"][0]["document"].endswith(".md")
+    assert "Gemini" in result["matches"][0]["excerpt"]
 
 
 @pytest.mark.asyncio
@@ -23,4 +24,3 @@ async def test_task_management_creates_lists_and_completes_task():
 
     completed = await handler({"action": "complete", "task_id": task["id"]})
     assert completed["task"]["completed"] is True
-    assert "Gemini" in result["matches"][0]["excerpt"]
