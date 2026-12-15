@@ -125,6 +125,18 @@ The application uses Gemini through the `GEMINI_API_KEY` setting. Legacy
 OpenAI gateway classes remain isolated for compatibility tests but are not used
 by the default application.
 
+## Local tools
+
+The default Gemini tool loop currently exposes three safe local capabilities:
+
+- `document_search` searches approved Markdown project documents.
+- `task_management` creates, lists, and completes tasks in the current process session.
+- `github_project` supports read-only `repository_status` for the local Git checkout.
+
+GitHub issue actions and social-platform messaging remain unavailable until their
+external credentials and handlers are configured. The executor validates every
+tool name and argument schema before any handler runs.
+
 ## Run tests
 
 ```powershell
