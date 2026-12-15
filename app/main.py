@@ -12,6 +12,7 @@ from app.services.assistant import AssistantBackend
 from app.services.model_gateway import GeminiModelGateway
 from app.services.tool_executor import RegistryToolExecutor
 from app.services.tool_selection import GeminiToolSelector
+from app.tools.default_handlers import build_default_handlers
 
 
 def build_default_assistant():
@@ -23,7 +24,10 @@ def build_default_assistant():
             GeminiModelGateway(settings),
             settings=settings,
             selector=GeminiToolSelector(settings),
-            executor=RegistryToolExecutor(settings=settings),
+            executor=RegistryToolExecutor(
+                handlers=build_default_handlers(),
+                settings=settings,
+            ),
         )
     except ValueError:
         return None
