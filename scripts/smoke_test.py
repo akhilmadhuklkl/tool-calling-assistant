@@ -29,6 +29,11 @@ def main() -> None:
     diagnostics = client.get("/diagnostics")
     assert diagnostics.status_code == 200
     assert "python_version" in diagnostics.json()
+    assert diagnostics.json()["available_tools"] == [
+        "document_search",
+        "github_project",
+        "task_management",
+    ]
 
     readiness = client.get("/ready")
     if get_settings().gemini_api_key:
