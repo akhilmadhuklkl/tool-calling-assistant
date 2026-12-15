@@ -1,5 +1,6 @@
 """Safe local handlers available during development."""
 
+import subprocess
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -40,7 +41,24 @@ def build_default_handlers(project_root: Path | None = None) -> dict[str, Any]:
         tasks[task_id]["completed"] = True
         return {"task": tasks[task_id]}
 
-    return {"document_search": document_search, "task_management": task_management}
+    async def github_project(arguments: dict[str, Any]) -> dict[str, Any]:
+        if arguments["action"] != "repository_status":
+            return {"ok": False, "message": "Only repository_status is available locally."}
+        def git(*args: str) -> str:
+            return subprocess.run(
+                ["git", *args], cwd=root, check=True, capture_output=True, text=True
+            ).stdout.strip()
+        return {
+            "branch": git("branch", "--show-current"),
+            "latest_commit": git("log", "-1", "--pretty=%h %s"),
+            "working_tree": "clean" if not git("status", "--porcelain") else "dirty",
+        }
+
+    return {
+        "document_search": document_search,
+        "github_project": github_project,
+        "task_management": task_management,
+    }
 
 
 def _excerpt(text: str, query: str, radius: int = 180) -> str:

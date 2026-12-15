@@ -24,3 +24,12 @@ async def test_task_management_creates_lists_and_completes_task():
 
     completed = await handler({"action": "complete", "task_id": task["id"]})
     assert completed["task"]["completed"] is True
+
+
+@pytest.mark.asyncio
+async def test_repository_status_is_read_only():
+    result = await build_default_handlers()["github_project"]({"action": "repository_status"})
+
+    assert result["branch"]
+    assert result["latest_commit"]
+    assert result["working_tree"] in {"clean", "dirty"}
