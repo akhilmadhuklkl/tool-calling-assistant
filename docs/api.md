@@ -53,6 +53,33 @@ Reports which Gemini, WhatsApp, Instagram, and LinkedIn configuration values
 are present. It returns names of missing settings, never their secret values,
 and is intended for local or protected operational checks.
 
+## Local chat
+
+```text
+POST /chat
+```
+
+Request:
+
+```json
+{"message":"Search the project docs","conversation_id":"local-console"}
+```
+
+Successful responses include the assistant text and optional tool activity:
+
+```json
+{
+  "conversation_id":"local-console",
+  "text":"Here is what I found...",
+  "platform":"whatsapp",
+  "metadata":{"tools_called":"document_search"}
+}
+```
+
+The endpoint returns HTTP 503 when the Gemini-backed assistant is unavailable.
+Tool names and arguments are validated before execution; backend error details
+are not returned to the browser.
+
 ## WhatsApp webhook verification
 
 ```text
