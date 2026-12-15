@@ -57,6 +57,35 @@ class GeminiModelGateway:
         return text
 
 
+class OllamaModelGateway:
+    """Generate responses from a local Ollama server."""
+
+    def __init__(self, settings: Settings | None = None, system_prompt: str = ASSISTANT_SYSTEM_PROMPT) -> None:
+        self.settings = settings or get_settings()
+        self.system_prompt = system_prompt
+        self.http_client = httpx.AsyncClient(timeout=self.settings.model_http_timeout_seconds)
+
+    async def aclose(self) -> None:
+        await self.http_client.aclose()
+
+    async def generate_response(self, message: IncomingMessage, history: Sequence[object] = ()) -> str:
+        messages = [{"role": "system", "content": self.system_prompt}]
+        messages.extend({"role": getattr(item, "role", "user"), "content": item.text} for item in history)
+        messages.append({"role": "user", "content": message.text})
+        try:
+            response = await self.http_client.post(
+                f"{self.settings.ollama_base_url.rstrip('/')}/api/chat",
+                json={"model": self.settings.ollama_model, "messages": messages, "stream": False},
+            )
+            response.raise_for_status()
+            text = response.json()["message"]["content"]
+        except Exception as exc:
+            raise ModelGatewayError("The local Ollama provider could not generate a response") from exc
+        if not text:
+            raise ModelGatewayError("The local Ollama provider returned an empty response")
+        return text
+
+
 class ModelGatewayError(RuntimeError):
     """Raised when the configured model provider cannot generate a response."""
 

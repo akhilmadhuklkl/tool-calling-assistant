@@ -38,6 +38,9 @@ class Settings(BaseSettings):
 
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-2.5-flash"
+    model_provider: str = "gemini"
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "llama3.2"
     # Legacy compatibility for the isolated OpenAI gateway and old integrations.
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-4o-mini"

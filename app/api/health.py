@@ -32,6 +32,8 @@ async def readiness_check(response: Response) -> dict[str, object]:
 
     settings = get_settings()
     missing = []
+    if settings.model_provider.lower() == "ollama":
+        return {"status": "ready", "missing": []}
     if not _present(settings.gemini_api_key):
         missing.append("GEMINI_API_KEY")
 

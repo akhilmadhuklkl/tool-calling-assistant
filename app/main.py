@@ -13,7 +13,7 @@ from app.channels.whatsapp_client import WhatsAppClient
 from app.core.config import get_settings
 from app.services.assistant import AssistantBackend
 from app.services.instagram_webhook import InstagramWebhookService
-from app.services.model_gateway import GeminiModelGateway
+from app.services.model_gateway import GeminiModelGateway, OllamaModelGateway
 from app.services.tool_executor import RegistryToolExecutor
 from app.services.tool_selection import GeminiToolSelector
 from app.services.whatsapp_webhook import WhatsAppWebhookService
@@ -25,10 +25,12 @@ def build_default_assistant():
 
     try:
         settings = get_settings()
+        gateway = OllamaModelGateway(settings) if settings.model_provider.lower() == "ollama" else GeminiModelGateway(settings)
+        selector = GeminiToolSelector(settings) if settings.model_provider.lower() != "ollama" else None
         return AssistantBackend(
-            GeminiModelGateway(settings),
+            gateway,
             settings=settings,
-            selector=GeminiToolSelector(settings),
+            selector=selector,
             executor=RegistryToolExecutor(
                 handlers=build_default_handlers(),
                 settings=settings,
