@@ -67,6 +67,9 @@ async function refresh() {
     $("ready-detail").textContent = ready.missing?.length ? `${ready.missing.length} requirement(s) missing` : "all systems go";
     $("model-value").textContent = safe(diagnostics.model);
     $("model-detail").textContent = `max ${diagnostics.max_agent_steps} agent steps`;
+    const tools = diagnostics.available_tools || [];
+    $("tools-value").textContent = tools.length;
+    $("tools-detail").textContent = tools.join(" · ");
     renderChannels(integrations);
     $("updated-at").textContent = `Last sync ${new Date().toLocaleTimeString()}`;
   } catch (error) {
