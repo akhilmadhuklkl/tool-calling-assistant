@@ -1,16 +1,21 @@
-"""Shared pytest fixtures for assistant tests."""
+"""Keep the test suite independent from a developer's real credentials."""
 
 from datetime import UTC, datetime
 
 import pytest
+from app.core.config import Settings, get_settings
 from app.models.messages import IncomingMessage, Platform
 from app.models.responses import OutgoingResponse
+
+# Tests must exercise explicit fixtures and defaults, never the repository's
+# untracked .env file. Individual tests can still provide credentials directly
+# with Settings(gemini_api_key="test-key").
+Settings.model_config["env_file"] = None
+get_settings.cache_clear()
 
 
 @pytest.fixture
 def sample_incoming_message() -> IncomingMessage:
-    """Return a standard normalized WhatsApp message."""
-
     return IncomingMessage(
         platform=Platform.WHATSAPP,
         external_message_id="fixture-message-1",
@@ -23,8 +28,6 @@ def sample_incoming_message() -> IncomingMessage:
 
 @pytest.fixture
 def sample_outgoing_response() -> OutgoingResponse:
-    """Return a standard normalized assistant response."""
-
     return OutgoingResponse(
         platform=Platform.WHATSAPP,
         conversation_id="fixture-conversation-1",
