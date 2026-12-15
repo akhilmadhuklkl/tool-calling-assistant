@@ -1,5 +1,5 @@
 param(
-    [int]$Port = 8000
+    [int]$Port = 8002
 )
 
 $ErrorActionPreference = "Stop"
@@ -13,6 +13,8 @@ if (-not (Test-Path -LiteralPath $python)) {
 
 Push-Location $projectRoot
 try {
+    Write-Host "AI Mission Control: http://127.0.0.1:$Port/ui/"
+    Write-Host "API health:        http://127.0.0.1:$Port/health"
     & $python -m uvicorn app.main:app --reload --host 127.0.0.1 --port $Port
 }
 finally {

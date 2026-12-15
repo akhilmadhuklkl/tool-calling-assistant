@@ -95,16 +95,20 @@ Start the development server:
 .\scripts\run_dev.ps1
 ```
 
+Open the connected frontend at `http://127.0.0.1:8002/ui/`. The same FastAPI
+process serves the Mission Control UI and backend API; no separate npm or
+Streamlit process is required.
+
 Health check:
 
 ```text
-GET http://127.0.0.1:8000/health
+GET http://127.0.0.1:8002/health
 ```
 
 Readiness check:
 
 ```text
-GET http://127.0.0.1:8000/ready
+GET http://127.0.0.1:8002/ready
 ```
 
 ## Configure Gemini
