@@ -50,7 +50,22 @@ class GeminiToolSelector:
         await self.http_client.aclose()
 
     async def select(self, message: IncomingMessage, history: list[dict[str, Any]] | None = None) -> ModelDecision:
-        contents = list(history or [])
+        contents: list[dict[str, Any]] = []
+        for item in history or []:
+            if item.get("role") == "assistant" and item.get("tool_calls"):
+                call = item["tool_calls"][0]
+                function = call["function"]
+                contents.append({
+                    "role": "model",
+                    "parts": [{"functionCall": {"name": function["name"], "args": json.loads(function["arguments"])}}],
+                })
+            elif item.get("role") == "tool":
+                contents.append({
+                    "role": "user",
+                    "parts": [{"functionResponse": {"name": self._tool_name_for_response(history, item), "response": json.loads(item["content"])}}],
+                })
+            elif item.get("content"):
+                contents.append({"role": "user", "parts": [{"text": item["content"]}]})
         contents.append({"role": "user", "parts": [{"text": message.text}]})
         declarations = []
         for definition in tool_definitions():
@@ -79,6 +94,18 @@ class GeminiToolSelector:
         if not text:
             raise RuntimeError("The model returned neither a response nor a tool call")
         return ModelDecision(text=text)
+
+    @staticmethod
+    def _tool_name_for_response(history: list[dict[str, Any]], item: dict[str, Any]) -> str:
+        """Resolve a Gemini function-response name from the preceding model call."""
+        call_id = item.get("tool_call_id")
+        for previous in reversed(history):
+            if previous.get("role") != "assistant":
+                continue
+            for call in previous.get("tool_calls", []):
+                if call.get("id") == call_id:
+                    return call["function"]["name"]
+        return "unknown_tool"
 
 
 class OpenAIToolSelector:
