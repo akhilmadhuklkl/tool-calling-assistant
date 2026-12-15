@@ -137,6 +137,11 @@ GitHub issue actions and social-platform messaging remain unavailable until thei
 external credentials and handlers are configured. The executor validates every
 tool name and argument schema before any handler runs.
 
+When complete channel credentials are present, the application automatically
+attaches the WhatsApp and Instagram webhook processors and the approved
+LinkedIn sharing client. Missing credentials leave those services disabled
+without preventing the local Mission Control UI from starting.
+
 ## Run tests
 
 ```powershell
