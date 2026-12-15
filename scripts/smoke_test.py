@@ -2,6 +2,7 @@
 
 from fastapi.testclient import TestClient
 
+from app.core.config import get_settings
 from app.main import app
 
 
@@ -30,11 +31,12 @@ def main() -> None:
     assert "python_version" in diagnostics.json()
 
     readiness = client.get("/ready")
-    assert readiness.status_code == 503
-    assert readiness.json() == {
-        "status": "not_ready",
-        "missing": ["GEMINI_API_KEY"],
-    }
+    if get_settings().gemini_api_key:
+        assert readiness.status_code == 200
+        assert readiness.json()["status"] == "ready"
+    else:
+        assert readiness.status_code == 503
+        assert readiness.json() == {"status": "not_ready", "missing": ["GEMINI_API_KEY"]}
 
     integration_status = client.get("/integration-status")
     assert integration_status.status_code == 200
