@@ -38,3 +38,15 @@ def test_readiness_endpoint_reports_ready_configuration(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {"status": "ready", "missing": []}
+
+
+def test_diagnostics_reports_available_tools_without_secrets():
+    response = client.get("/diagnostics")
+
+    assert response.status_code == 200
+    assert response.json()["available_tools"] == [
+        "document_search",
+        "github_project",
+        "task_management",
+    ]
+    assert "GEMINI_API_KEY" not in response.text

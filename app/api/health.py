@@ -5,6 +5,7 @@ import sys
 from fastapi import APIRouter, Response
 
 from app.core.config import get_settings
+from app.tools.definitions import tool_definitions
 
 router = APIRouter(tags=["health"])
 
@@ -60,6 +61,7 @@ async def diagnostics() -> dict[str, object]:
         "conversation_max_turns": settings.conversation_max_turns,
         "conversation_max_chars": settings.conversation_max_chars,
         "webhook_max_body_bytes": settings.webhook_max_body_bytes,
+        "available_tools": [item["function"]["name"] for item in tool_definitions()],
     }
 
 
