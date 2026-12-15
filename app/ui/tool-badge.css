@@ -1,0 +1,10 @@
+.tool-badge {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 4px 7px;
+  border: 1px solid #9d8cff66;
+  border-radius: 5px;
+  color: var(--violet);
+  font-size: 9px;
+  letter-spacing: .08em;
+}
