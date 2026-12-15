@@ -31,7 +31,10 @@ function renderChannels(status) {
 function renderMessages() {
   const target = $("messages");
   if (!messages.length) return;
-  target.innerHTML = messages.map((item) => `<div class="message ${item.role}"><span>${item.role === "user" ? "YOU" : "ASSISTANT"}</span><p>${escapeHtml(item.text)}</p></div>`).join("");
+  target.innerHTML = messages.map((item) => {
+    const tool = item.tool ? `<div class="tool-badge">TOOL · ${escapeHtml(item.tool)}</div>` : "";
+    return `<div class="message ${item.role}"><span>${item.role === "user" ? "YOU" : "ASSISTANT"}</span>${tool}<p>${escapeHtml(item.text)}</p></div>`;
+  }).join("");
   target.scrollTop = target.scrollHeight;
 }
 
@@ -43,8 +46,7 @@ async function sendMessage(text) {
     const response = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) });
     const body = await response.json();
     if (!response.ok) throw new Error(body.detail || `Chat returned ${response.status}`);
-    const toolNote = body.metadata?.tools_called ? `\n\n[tool: ${body.metadata.tools_called}]` : "";
-    messages.push({ role: "assistant", text: `${body.text}${toolNote}` });
+    messages.push({ role: "assistant", text: body.text, tool: body.metadata?.tools_called });
     $("chat-state").textContent = "CONNECTED";
   } catch (error) {
     messages.push({ role: "assistant", text: `The assistant core is unavailable: ${error.message}` });
