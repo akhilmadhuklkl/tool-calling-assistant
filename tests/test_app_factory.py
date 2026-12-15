@@ -1,4 +1,5 @@
-from app.main import create_app
+from app.core.config import Settings
+from app.main import build_default_assistant, create_app
 from fastapi.testclient import TestClient
 
 
@@ -49,6 +50,12 @@ def test_app_factory_accepts_webhook_services():
     assert application.state.whatsapp_service is whatsapp_service
     assert application.state.instagram_service is instagram_service
     assert application.state.linkedin_client is linkedin_client
+
+
+def test_default_assistant_is_optional_without_model_credentials(monkeypatch):
+    monkeypatch.setattr("app.main.get_settings", lambda: Settings())
+
+    assert build_default_assistant() is None
 
 
 def test_app_factory_closes_async_services_on_shutdown():

@@ -7,6 +7,19 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.api import chat_router, health_router, instagram_router, linkedin_router, whatsapp_router
+from app.core.config import get_settings
+from app.services.assistant import AssistantBackend
+from app.services.model_gateway import OpenAIModelGateway
+
+
+def build_default_assistant():
+    """Build the model-backed assistant when local credentials are available."""
+
+    try:
+        settings = get_settings()
+        return AssistantBackend(OpenAIModelGateway(settings), settings=settings)
+    except ValueError:
+        return None
 
 
 def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=None, assistant_backend=None) -> FastAPI:
@@ -52,4 +65,4 @@ def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=No
     return application
 
 
-app = create_app()
+app = create_app(assistant_backend=build_default_assistant())
