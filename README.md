@@ -107,6 +107,20 @@ Readiness check:
 GET http://127.0.0.1:8000/ready
 ```
 
+## Configure Gemini
+
+The active model provider is Google Gemini. Create a key in Google AI Studio
+and add it to your local `.env` file; never commit the key:
+
+```env
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+The application uses Gemini through the `GEMINI_API_KEY` setting. Legacy
+OpenAI gateway classes remain isolated for compatibility tests but are not used
+by the default application.
+
 ## Run tests
 
 ```powershell
