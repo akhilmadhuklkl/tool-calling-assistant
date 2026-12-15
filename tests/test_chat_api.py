@@ -42,3 +42,17 @@ def test_chat_rejects_blank_message():
     response = TestClient(create_app()).post("/chat", json={"message": "  "})
 
     assert response.status_code == 422
+
+
+def test_chat_hides_backend_failures_from_the_client():
+    class FailingBackend:
+        async def handle_message(self, message):
+            raise RuntimeError("provider details must stay private")
+
+    response = TestClient(create_app(assistant_backend=FailingBackend())).post(
+        "/chat", json={"message": "Hello"}
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Chat assistant is temporarily unavailable"
+    assert "provider details" not in response.text
