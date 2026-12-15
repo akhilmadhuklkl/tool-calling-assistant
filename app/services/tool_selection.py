@@ -10,6 +10,7 @@ from openai import AsyncOpenAI
 from app.core.config import Settings, get_settings
 from app.core.prompts import ASSISTANT_SYSTEM_PROMPT
 from app.models.messages import IncomingMessage
+from app.services.model_gateway import ModelGatewayError
 from app.tools.definitions import tool_definitions
 
 
@@ -86,13 +87,13 @@ class GeminiToolSelector:
             response.raise_for_status()
             candidate = response.json()["candidates"][0]["content"]["parts"][0]
         except Exception as exc:
-            raise RuntimeError("The model provider could not select a tool") from exc
+            raise ModelGatewayError("The model provider could not select a tool") from exc
         if "functionCall" in candidate:
             call = candidate["functionCall"]
             return ModelDecision(tool_call=ToolCallRequest(name=call["name"], arguments=call.get("args", {}), call_id=call["name"]))
         text = candidate.get("text")
         if not text:
-            raise RuntimeError("The model returned neither a response nor a tool call")
+            raise ModelGatewayError("The model returned neither a response nor a tool call")
         return ModelDecision(text=text)
 
     @staticmethod
