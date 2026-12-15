@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import chat_router, health_router, instagram_router, linkedin_router, whatsapp_router
 from app.channels.instagram_client import InstagramClient
+from app.channels.linkedin_client import LinkedInClient
 from app.channels.whatsapp_client import WhatsAppClient
 from app.core.config import get_settings
 from app.services.assistant import AssistantBackend
@@ -48,7 +49,8 @@ def build_default_channel_services(assistant_backend, settings):
     instagram = None
     if present(settings.meta_app_secret) and present(settings.instagram_access_token) and present(settings.instagram_account_id):
         instagram = InstagramWebhookService(assistant_backend, InstagramClient(settings), settings=settings)
-    return whatsapp, instagram
+    linkedin = LinkedInClient(settings) if present(settings.linkedin_access_token) else None
+    return whatsapp, instagram, linkedin
 
 
 def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=None, assistant_backend=None) -> FastAPI:
@@ -96,9 +98,10 @@ def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=No
 
 _settings = get_settings()
 _assistant = build_default_assistant()
-_whatsapp, _instagram = build_default_channel_services(_assistant, _settings) if _assistant else (None, None)
+_whatsapp, _instagram, _linkedin = build_default_channel_services(_assistant, _settings) if _assistant else (None, None, None)
 app = create_app(
     whatsapp_service=_whatsapp,
     instagram_service=_instagram,
+    linkedin_client=_linkedin,
     assistant_backend=_assistant,
 )

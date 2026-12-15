@@ -10,10 +10,11 @@ class StubBackend:
 
 
 def test_channels_stay_disabled_without_complete_credentials():
-    whatsapp, instagram = build_default_channel_services(StubBackend(), Settings())
+    whatsapp, instagram, linkedin = build_default_channel_services(StubBackend(), Settings())
 
     assert whatsapp is None
     assert instagram is None
+    assert linkedin is None
 
 
 def test_channels_activate_with_complete_credentials():
@@ -23,10 +24,13 @@ def test_channels_activate_with_complete_credentials():
         whatsapp_phone_number_id="phone-id",
         instagram_access_token="instagram-token",
         instagram_account_id="account-id",
+        linkedin_access_token="linkedin-token",
     )
-    whatsapp, instagram = build_default_channel_services(StubBackend(), settings)
+    whatsapp, instagram, linkedin = build_default_channel_services(StubBackend(), settings)
 
     assert whatsapp is not None
     assert instagram is not None
+    assert linkedin is not None
     asyncio.run(whatsapp.sender.aclose())
     asyncio.run(instagram.sender.aclose())
+    asyncio.run(linkedin.aclose())
