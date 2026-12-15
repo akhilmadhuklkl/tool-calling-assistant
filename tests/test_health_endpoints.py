@@ -25,13 +25,13 @@ def test_readiness_endpoint_reports_missing_configuration(monkeypatch):
 
     assert response.status_code == 503
     assert response.json()["status"] == "not_ready"
-    assert "OPENAI_API_KEY" in response.json()["missing"]
+    assert "GEMINI_API_KEY" in response.json()["missing"]
 
 
 def test_readiness_endpoint_reports_ready_configuration(monkeypatch):
     monkeypatch.setattr(
         "app.api.health.get_settings",
-        lambda: Settings(openai_api_key=SecretStr("local-test-key")),
+        lambda: Settings(gemini_api_key=SecretStr("local-test-key")),
     )
 
     response = client.get("/ready")

@@ -33,13 +33,13 @@ def main() -> None:
     assert readiness.status_code == 503
     assert readiness.json() == {
         "status": "not_ready",
-        "missing": ["OPENAI_API_KEY"],
+        "missing": ["GEMINI_API_KEY"],
     }
 
     integration_status = client.get("/integration-status")
     assert integration_status.status_code == 200
     status = integration_status.json()
-    assert set(status) == {"openai", "whatsapp", "instagram", "linkedin"}
+    assert set(status) == {"gemini", "whatsapp", "instagram", "linkedin"}
     assert all(set(details) == {"configured", "missing"} for details in status.values())
     assert all(isinstance(details["missing"], list) for details in status.values())
     assert "access-token" not in integration_status.text

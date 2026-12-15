@@ -39,7 +39,7 @@ Example not-ready response:
 ```json
 {
   "status": "not_ready",
-  "missing": ["OPENAI_API_KEY"]
+  "missing": ["GEMINI_API_KEY"]
 }
 ```
 
@@ -49,7 +49,7 @@ Example not-ready response:
 GET /integration-status
 ```
 
-Reports which OpenAI, WhatsApp, Instagram, and LinkedIn configuration values
+Reports which Gemini, WhatsApp, Instagram, and LinkedIn configuration values
 are present. It returns names of missing settings, never their secret values,
 and is intended for local or protected operational checks.
 

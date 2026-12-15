@@ -31,8 +31,8 @@ async def readiness_check(response: Response) -> dict[str, object]:
 
     settings = get_settings()
     missing = []
-    if not _present(settings.openai_api_key):
-        missing.append("OPENAI_API_KEY")
+    if not _present(settings.gemini_api_key):
+        missing.append("GEMINI_API_KEY")
 
     if missing:
         response.status_code = 503
@@ -49,7 +49,7 @@ async def diagnostics() -> dict[str, object]:
         "app_name": settings.app_name,
         "environment": settings.app_environment,
         "python_version": sys.version.split()[0],
-        "model": settings.openai_model,
+        "model": settings.gemini_model,
         "max_agent_steps": settings.max_agent_steps,
         "tool_timeout_seconds": settings.tool_timeout_seconds,
         "tool_max_result_chars": settings.tool_max_result_chars,
@@ -74,7 +74,7 @@ async def integration_status() -> dict[str, object]:
         return {"configured": not missing, "missing": missing}
 
     return {
-        "openai": status({"OPENAI_API_KEY": _present(settings.openai_api_key)}),
+        "gemini": status({"GEMINI_API_KEY": _present(settings.gemini_api_key)}),
         "whatsapp": status(
             {
                 "META_APP_SECRET": _present(settings.meta_app_secret),

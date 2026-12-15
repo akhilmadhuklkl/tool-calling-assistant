@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     linkedin_rate_limit_requests: int = Field(default=20, ge=1, le=10_000)
     linkedin_rate_limit_window_seconds: float = Field(default=60.0, gt=0, le=86_400)
 
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    # Legacy compatibility for the isolated OpenAI gateway and old integrations.
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-4o-mini"
 

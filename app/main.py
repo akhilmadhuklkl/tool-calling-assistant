@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api import chat_router, health_router, instagram_router, linkedin_router, whatsapp_router
 from app.core.config import get_settings
 from app.services.assistant import AssistantBackend
-from app.services.model_gateway import OpenAIModelGateway
+from app.services.model_gateway import GeminiModelGateway
 
 
 def build_default_assistant():
@@ -17,7 +17,7 @@ def build_default_assistant():
 
     try:
         settings = get_settings()
-        return AssistantBackend(OpenAIModelGateway(settings), settings=settings)
+        return AssistantBackend(GeminiModelGateway(settings), settings=settings)
     except ValueError:
         return None
 

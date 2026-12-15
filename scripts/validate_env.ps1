@@ -9,7 +9,7 @@ if (-not (Test-Path -LiteralPath $examplePath)) {
 }
 
 $requiredKeys = @(
-    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
     "META_APP_SECRET",
     "WHATSAPP_VERIFY_TOKEN",
     "WHATSAPP_ACCESS_TOKEN",

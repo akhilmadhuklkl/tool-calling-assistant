@@ -2,12 +2,59 @@
 
 from collections.abc import Sequence
 
+import httpx
 from openai import AsyncOpenAI
 
 from app.core.config import Settings, get_settings
 from app.core.cost_tracking import CostTracker, UsageRecord
 from app.core.prompts import ASSISTANT_SYSTEM_PROMPT
 from app.models.messages import IncomingMessage
+
+
+class GeminiModelGateway:
+    """Generate assistant responses through Google's Gemini generateContent API."""
+
+    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+    def __init__(self, settings: Settings | None = None, system_prompt: str = ASSISTANT_SYSTEM_PROMPT, cost_tracker: CostTracker | None = None) -> None:
+        self.settings = settings or get_settings()
+        if self.settings.gemini_api_key is None or not self.settings.gemini_api_key.get_secret_value().strip():
+            raise ValueError("GEMINI_API_KEY is required to use GeminiModelGateway")
+        self.system_prompt = system_prompt
+        self.cost_tracker = cost_tracker
+        self.http_client = httpx.AsyncClient(timeout=self.settings.model_http_timeout_seconds)
+
+    async def aclose(self) -> None:
+        await self.http_client.aclose()
+
+    async def __aenter__(self) -> "GeminiModelGateway":
+        return self
+
+    async def __aexit__(self, exc_type, exc_value, traceback) -> None:
+        await self.aclose()
+
+    async def generate_response(self, message: IncomingMessage, history: Sequence[object] = ()) -> str:
+        contents = []
+        for previous in history:
+            contents.append({"role": "model" if getattr(previous, "role", "user") == "assistant" else "user", "parts": [{"text": previous.text}]})
+        contents.append({"role": "user", "parts": [{"text": message.text}]})
+        payload = {"systemInstruction": {"parts": [{"text": self.system_prompt}]}, "contents": contents}
+        try:
+            response = await self.http_client.post(
+                self.endpoint.format(model=self.settings.gemini_model),
+                params={"key": self.settings.gemini_api_key.get_secret_value()},
+                json=payload,
+            )
+            response.raise_for_status()
+            data = response.json()
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception as exc:
+            raise ModelGatewayError("The model provider could not generate a response") from exc
+        if not text:
+            raise ModelGatewayError("The model provider returned an empty response")
+        if len(text) > self.settings.model_max_response_chars:
+            raise ModelGatewayError("The model provider returned an oversized response")
+        return text
 
 
 class ModelGatewayError(RuntimeError):

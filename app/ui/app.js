@@ -18,10 +18,10 @@ async function getReadiness() {
 }
 
 function renderChannels(status) {
-  const entries = ["openai", "whatsapp", "instagram", "linkedin"];
+  const entries = ["gemini", "whatsapp", "instagram", "linkedin"];
   $("channels").innerHTML = entries.map((name) => {
     const item = status[name] || { configured: false, missing: [] };
-    const label = name === "openai" ? "MODEL GATEWAY" : name.toUpperCase();
+    const label = name === "gemini" ? "GEMINI GATEWAY" : name.toUpperCase();
     const missing = item.missing?.length ? `missing ${item.missing.length} setting(s)` : "all required settings present";
     return `<div class="channel-row"><div><div class="channel-name">${label}</div><div class="channel-meta">${missing}</div></div><div class="channel-state ${item.configured ? "online" : ""}">${item.configured ? "READY" : "STANDBY"}</div></div>`;
   }).join("");
