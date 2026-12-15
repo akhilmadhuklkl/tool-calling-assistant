@@ -7,11 +7,15 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.api import chat_router, health_router, instagram_router, linkedin_router, whatsapp_router
+from app.channels.instagram_client import InstagramClient
+from app.channels.whatsapp_client import WhatsAppClient
 from app.core.config import get_settings
 from app.services.assistant import AssistantBackend
+from app.services.instagram_webhook import InstagramWebhookService
 from app.services.model_gateway import GeminiModelGateway
 from app.services.tool_executor import RegistryToolExecutor
 from app.services.tool_selection import GeminiToolSelector
+from app.services.whatsapp_webhook import WhatsAppWebhookService
 from app.tools.default_handlers import build_default_handlers
 
 
@@ -31,6 +35,20 @@ def build_default_assistant():
         )
     except ValueError:
         return None
+
+
+def build_default_channel_services(assistant_backend, settings):
+    """Attach channel services only when their complete credentials exist."""
+    def present(value):
+        return value is not None and bool(value.get_secret_value().strip()) if hasattr(value, "get_secret_value") else bool(value and value.strip())
+
+    whatsapp = None
+    if present(settings.meta_app_secret) and present(settings.whatsapp_access_token) and present(settings.whatsapp_phone_number_id):
+        whatsapp = WhatsAppWebhookService(assistant_backend, WhatsAppClient(settings), settings=settings)
+    instagram = None
+    if present(settings.meta_app_secret) and present(settings.instagram_access_token) and present(settings.instagram_account_id):
+        instagram = InstagramWebhookService(assistant_backend, InstagramClient(settings), settings=settings)
+    return whatsapp, instagram
 
 
 def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=None, assistant_backend=None) -> FastAPI:
@@ -76,4 +94,11 @@ def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=No
     return application
 
 
-app = create_app(assistant_backend=build_default_assistant())
+_settings = get_settings()
+_assistant = build_default_assistant()
+_whatsapp, _instagram = build_default_channel_services(_assistant, _settings) if _assistant else (None, None)
+app = create_app(
+    whatsapp_service=_whatsapp,
+    instagram_service=_instagram,
+    assistant_backend=_assistant,
+)
