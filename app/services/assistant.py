@@ -112,6 +112,11 @@ class AssistantBackend:
             recipient_id=message.sender_id,
             text=response_text,
             reply_to_message_id=message.external_message_id,
+            metadata=(
+                {"tools_called": ",".join(self.agent_loop.last_tool_calls)}
+                if self.agent_loop and self.agent_loop.last_tool_calls
+                else {}
+            ),
         )
         if self.conversation_history is not None:
             self.conversation_history.add_outgoing(response)

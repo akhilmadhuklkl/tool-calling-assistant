@@ -44,4 +44,9 @@ async def chat(request: ChatRequest, http_request: Request) -> dict[str, object]
         response = await backend.handle_message(message)
     except Exception as error:  # noqa: BLE001 - API boundary hides internal details
         raise HTTPException(status_code=503, detail="Chat assistant is temporarily unavailable") from error
-    return {"conversation_id": response.conversation_id, "text": response.text, "platform": response.platform}
+    return {
+        "conversation_id": response.conversation_id,
+        "text": response.text,
+        "platform": response.platform,
+        "metadata": getattr(response, "metadata", {}),
+    }

@@ -43,7 +43,8 @@ async function sendMessage(text) {
     const response = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) });
     const body = await response.json();
     if (!response.ok) throw new Error(body.detail || `Chat returned ${response.status}`);
-    messages.push({ role: "assistant", text: body.text });
+    const toolNote = body.metadata?.tools_called ? `\n\n[tool: ${body.metadata.tools_called}]` : "";
+    messages.push({ role: "assistant", text: `${body.text}${toolNote}` });
     $("chat-state").textContent = "CONNECTED";
   } catch (error) {
     messages.push({ role: "assistant", text: `The assistant core is unavailable: ${error.message}` });

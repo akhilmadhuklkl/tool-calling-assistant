@@ -34,6 +34,7 @@ def test_chat_delegates_to_assistant_backend():
         "conversation_id": "conversation-1",
         "text": "Hello from the assistant",
         "platform": "whatsapp",
+        "metadata": {},
     }
     assert backend.message.text == "Hello"
 

@@ -43,11 +43,13 @@ class AgentLoop:
         self.selector = selector
         self.executor = executor
         self.settings = settings or get_settings()
+        self.last_tool_calls: list[str] = []
 
     async def run(self, message: IncomingMessage) -> str:
         """Run the model/tool loop until a final text response is produced."""
 
         history: list[dict[str, Any]] = []
+        self.last_tool_calls = []
         for _step in range(self.settings.max_agent_steps):
             decision = await self.selector.select(message, history)
             if not decision.needs_tool:
@@ -57,6 +59,7 @@ class AgentLoop:
 
             assert decision.tool_call is not None
             tool_call = decision.tool_call
+            self.last_tool_calls.append(tool_call.name)
             result = await self.executor.execute(tool_call.name, tool_call.arguments)
             history.extend(
                 [
