@@ -44,6 +44,11 @@ class NoopToolExecutor:
         return {"ok": True}
 
 
+class FailingSelector:
+    async def select(self, message, history=None):
+        raise ModelGatewayError("provider selection failed")
+
+
 def store_message(text: str) -> IncomingMessage:
     return IncomingMessage(
         platform=Platform.WHATSAPP,
@@ -103,6 +108,16 @@ def test_assistant_exposes_tool_activity_metadata():
 
     assert response.text == "Tool result summarized"
     assert response.metadata == {"tools_called": "document_search"}
+
+
+def test_assistant_returns_safe_fallback_when_tool_selection_fails():
+    backend = AssistantBackend(
+        RecordingGateway(), selector=FailingSelector(), executor=NoopToolExecutor()
+    )
+
+    response = asyncio.run(backend.handle_message(store_message("Search docs")))
+
+    assert "temporarily unable" in response.text
 
 
 def test_default_conversation_store_rejects_invalid_limits():
