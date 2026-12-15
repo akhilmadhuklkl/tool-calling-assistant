@@ -6,10 +6,10 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.api import health_router, instagram_router, linkedin_router, whatsapp_router
+from app.api import chat_router, health_router, instagram_router, linkedin_router, whatsapp_router
 
 
-def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=None) -> FastAPI:
+def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=None, assistant_backend=None) -> FastAPI:
     """Create the FastAPI application with all public routers registered."""
 
     @asynccontextmanager
@@ -21,6 +21,7 @@ def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=No
             application.state.whatsapp_service,
             application.state.instagram_service,
             application.state.linkedin_client,
+            application.state.assistant_backend,
         ):
             close = getattr(service, "aclose", None)
             if close is not None and id(service) not in closed:
@@ -37,6 +38,8 @@ def create_app(whatsapp_service=None, instagram_service=None, linkedin_client=No
     application.state.whatsapp_service = whatsapp_service
     application.state.instagram_service = instagram_service
     application.state.linkedin_client = linkedin_client
+    application.state.assistant_backend = assistant_backend
+    application.include_router(chat_router)
     application.include_router(whatsapp_router)
     application.include_router(instagram_router)
     application.include_router(linkedin_router)
