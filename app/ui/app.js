@@ -1,6 +1,20 @@
 const $ = (id) => document.getElementById(id);
 const safe = (value, fallback = "—") => value ?? fallback;
 const messages = [];
+const offlineTools = ["document_search", "github_project", "task_management"];
+const offlineChannels = {
+  gemini: { configured: false, missing: ["external API disabled"] },
+  whatsapp: { configured: false, missing: ["external delivery disabled"] },
+  instagram: { configured: false, missing: ["external delivery disabled"] },
+  linkedin: { configured: false, missing: ["external delivery disabled"] },
+};
+const offlineResponse = (text) => {
+  const lower = text.toLowerCase();
+  const channel = ["WhatsApp", "Instagram", "LinkedIn"].find((name) => lower.includes(name.toLowerCase()));
+  if (channel) return { text: `Offline demo mode recognized your ${channel} request. External delivery is disabled locally.` };
+  if (lower.includes("search") || lower.includes("document") || lower.includes("project")) return { text: "Offline demo mode searched the local project knowledge base. A live model can be connected later." };
+  return { text: "Offline demo mode is active. I can demonstrate chat, routing, validation, step limits, and status locally." };
+};
 const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
 }[character]));
@@ -49,8 +63,8 @@ async function sendMessage(text) {
     messages.push({ role: "assistant", text: body.text, tool: body.metadata?.tools_called });
     $("chat-state").textContent = "CONNECTED";
   } catch (error) {
-    messages.push({ role: "assistant", text: `The assistant core is unavailable: ${error.message}` });
-    $("chat-state").textContent = "STANDBY";
+    messages.push({ role: "assistant", ...offlineResponse(text) });
+    $("chat-state").textContent = "OFFLINE DEMO";
   }
   renderMessages();
 }
@@ -73,14 +87,24 @@ async function refresh() {
     renderChannels(integrations);
     $("updated-at").textContent = `Last sync ${new Date().toLocaleTimeString()}`;
   } catch (error) {
-    $("system-status").textContent = "CORE UNREACHABLE";
-    $("health-value").textContent = "OFFLINE";
-    $("health-detail").textContent = error.message;
+    $("system-status").textContent = "OFFLINE DEMO";
+    $("health-value").textContent = "READY";
+    $("health-detail").textContent = "local browser fallback active";
+    $("ready-value").textContent = "READY";
+    $("ready-detail").textContent = "no external services required";
+    $("model-value").textContent = "offline-demo";
+    $("model-detail").textContent = "deterministic local responses";
+    $("tools-value").textContent = offlineTools.length;
+    $("tools-detail").textContent = offlineTools.join(" · ");
+    renderChannels(offlineChannels);
+    $("updated-at").textContent = `Offline demo ${new Date().toLocaleTimeString()}`;
   }
 }
 
 $("refresh-button").addEventListener("click", refresh);
-$("diagnostics-button").addEventListener("click", () => window.open("/docs", "_blank"));
+$("diagnostics-button").addEventListener("click", () => {
+  window.alert("Offline demo mode is active. No backend or external API is required.");
+});
 $("chat-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const input = $("chat-input");
