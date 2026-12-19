@@ -32,7 +32,7 @@ async def readiness_check(response: Response) -> dict[str, object]:
 
     settings = get_settings()
     missing = []
-    if settings.model_provider.lower() == "ollama":
+    if settings.model_provider.lower() in {"ollama", "offline"}:
         return {"status": "ready", "missing": []}
     if not _present(settings.gemini_api_key):
         missing.append("GEMINI_API_KEY")
@@ -52,7 +52,7 @@ async def diagnostics() -> dict[str, object]:
         "app_name": settings.app_name,
         "environment": settings.app_environment,
         "python_version": sys.version.split()[0],
-        "model": settings.gemini_model,
+        "model": "offline-demo" if settings.model_provider.lower() == "offline" else settings.gemini_model,
         "max_agent_steps": settings.max_agent_steps,
         "tool_timeout_seconds": settings.tool_timeout_seconds,
         "tool_max_result_chars": settings.tool_max_result_chars,

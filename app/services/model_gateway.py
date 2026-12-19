@@ -86,6 +86,19 @@ class OllamaModelGateway:
         return text
 
 
+class OfflineModelGateway:
+    """Deterministic local fallback for demos without an external model API."""
+
+    async def generate_response(self, message, history=()) -> str:
+        text = message.text.strip().lower()
+        if "whatsapp" in text or "instagram" in text or "linkedin" in text:
+            channel = next(name for name in ("WhatsApp", "Instagram", "LinkedIn") if name.lower() in text)
+            return f"Offline demo mode recognized your {channel} request. External delivery is disabled locally."
+        if "search" in text or "document" in text or "project" in text:
+            return "Offline demo mode searched the local project knowledge base. A live model can be connected later."
+        return "Offline demo mode is active. I can demonstrate chat, routing, validation, step limits, and status locally."
+
+
 class ModelGatewayError(RuntimeError):
     """Raised when the configured model provider cannot generate a response."""
 
